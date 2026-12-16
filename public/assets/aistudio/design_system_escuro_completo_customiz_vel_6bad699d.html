@@ -1,0 +1,3785 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Design System Escuro Completo & Customizável</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS GLOBAIS & PROPRIEDADE ANIMADA PARA REFLEXO NA BORDA
+       ========================================================================== */
+    @property --angulo-reflexo {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    :root {
+      --page-bg: #09090b;
+      --comp-bg: #141417;
+      --comp-bg-alt: #16161b;
+      --comp-bg-rgb: 20, 20, 23;
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --glint-color-rgb: 255, 255, 255;
+      --glint-intensity: 0.85;
+      --glint-duration: 3.6s;
+      --border-thickness: 1.5px;
+      --dock-radius: 999px;
+      --grain-opacity: 0.085;
+    }
+
+    @keyframes girar-reflexo {
+      to {
+        --angulo-reflexo: 360deg;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--page-bg);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--page-bg);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* ==========================================================================
+       2. PLANO DE FUNDO: TEXTURA FOSCA GRANULADA
+       ========================================================================== */
+    .bg-anodized-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(circle at 50% 22%, rgba(255, 255, 255, 0.065), #09090b 70%);
+    }
+
+    .grain-layer {
+      position: absolute;
+      inset: 0;
+      opacity: var(--grain-opacity);
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 140px 140px;
+    }
+
+    /* ==========================================================================
+       3. NAVBAR RETRÁTIL COM REFLEXO (EXCLUSIVA PARA COMPUTADOR)
+       ========================================================================== */
+    .navbar-reflexo {
+      position: sticky;
+      top: 16px;
+      z-index: 50;
+      width: calc(100% - 32px);
+      max-width: 980px;
+      margin: 16px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 22px;
+      border-radius: 18px;
+      background: rgba(var(--comp-bg-rgb), 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      isolation: isolate;
+      transition:
+        max-width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        padding 0.42s ease,
+        border-radius 0.42s ease,
+        box-shadow 0.42s ease;
+    }
+
+    .navbar-reflexo::before {
+      content: "";
+      position: absolute;
+      inset: calc(var(--border-thickness) * -1);
+      border-radius: inherit;
+      padding: var(--border-thickness);
+      background: conic-gradient(
+        from var(--angulo-reflexo),
+        rgba(var(--glint-color-rgb), 0.08) 0%,
+        rgba(var(--glint-color-rgb), 0.08) 76%,
+        rgba(var(--glint-color-rgb), var(--glint-intensity)) 88%,
+        rgba(var(--glint-color-rgb), 0.08) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      animation: girar-reflexo calc(var(--glint-duration) * 1.25) linear infinite;
+    }
+
+    .navbar-reflexo.is-scrolled {
+      max-width: 580px;
+      padding: 8px 12px 8px 20px;
+      border-radius: 999px;
+      box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.85);
+    }
+
+    .nav-brand {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-links a {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-cta {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: none;
+      background: var(--text-primary);
+      color: #09090b;
+      font: 600 12.5px inherit;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .nav-cta:hover {
+      transform: translateY(-1px);
+      opacity: 0.92;
+    }
+
+    /* ==========================================================================
+       4. DOCK FLUTUANTE INFERIOR (EXCLUSIVO PARA CELULAR)
+       ========================================================================== */
+    .mobile-dock-wrapper {
+      position: fixed;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: none;
+      max-width: calc(100vw - 24px);
+    }
+
+    .dock-navbar {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 10px;
+      border-radius: var(--dock-radius);
+      background: rgba(var(--comp-bg-rgb), 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.9);
+      isolation: isolate;
+    }
+
+    .dock-navbar::before {
+      content: "";
+      position: absolute;
+      inset: calc(var(--border-thickness) * -1);
+      border-radius: inherit;
+      padding: var(--border-thickness);
+      background: conic-gradient(
+        from var(--angulo-reflexo),
+        rgba(var(--glint-color-rgb), 0.08) 0%,
+        rgba(var(--glint-color-rgb), 0.08) 76%,
+        rgba(var(--glint-color-rgb), var(--glint-intensity)) 88%,
+        rgba(var(--glint-color-rgb), 0.08) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      animation: girar-reflexo var(--glint-duration) linear infinite;
+    }
+
+    .dock-item {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 44px;
+      height: 44px;
+      padding: 0 11px;
+      border-radius: 14px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 11.5px;
+      font-weight: 500;
+      transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .dock-item span {
+      display: none;
+    }
+
+    .dock-navbar.show-labels .dock-item {
+      height: auto;
+      padding: 8px 11px;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dock-navbar.show-labels .dock-item span {
+      display: block;
+      font-size: 10px;
+      line-height: 1;
+    }
+
+    .dock-item:hover {
+      color: var(--text-primary);
+    }
+
+    .dock-item.active {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    .dock-item.active::after {
+      content: "";
+      position: absolute;
+      bottom: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgb(var(--glint-color-rgb));
+      box-shadow: 0 0 8px rgba(var(--glint-color-rgb), 0.85);
+    }
+
+    .dock-navbar.show-labels .dock-item.active::after {
+      display: none;
+    }
+
+    .dock-divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border-subtle);
+      margin: 0 3px;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       5. ESTRUTURA GERAL DAS SEÇÕES
+       ========================================================================== */
+    .page-content {
+      position: relative;
+      z-index: 1;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 20px 124px;
+      display: flex;
+      flex-direction: column;
+      gap: 68px;
+    }
+
+    .section-block {
+      scroll-margin-top: 96px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .section-eyebrow {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .section-title {
+      font-size: clamp(21px, 3vw, 28px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+
+    .section-subtitle {
+      margin-top: 6px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      max-width: 620px;
+    }
+
+    /* ==========================================================================
+       6. HEADLINE (HERO)
+       ========================================================================== */
+    .hero-headline {
+      min-height: 50vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 44px 12px 12px;
+      gap: 20px;
+      scroll-margin-top: 96px;
+    }
+
+    .headline-badge {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .headline-badge strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .hero-title {
+      font-size: clamp(30px, 5.2vw, 52px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      max-width: 780px;
+      color: var(--text-primary);
+      background: linear-gradient(180deg, #ffffff 0%, #f4f4f5 52%, #a1a1aa 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .headline-subtitle {
+      font-size: 15.5px;
+      color: var(--text-secondary);
+      max-width: 600px;
+    }
+
+    /* ==========================================================================
+       6.1 FAIXA ROLANTE INFINITA (banner-marquee)
+       ========================================================================== */
+    .banner-marquee {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      padding: 13px 0;
+      border-radius: 14px;
+      background: var(--comp-bg);
+      border: 1px solid var(--border-subtle);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    }
+
+    .banner-marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee-scroll 26s linear infinite;
+    }
+
+    .banner-marquee:hover .banner-marquee-track {
+      animation-play-state: paused;
+    }
+
+    .banner-marquee-group {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding-right: 28px;
+    }
+
+    .marquee-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: color 0.2s ease;
+    }
+
+    .marquee-item:hover {
+      color: var(--text-primary);
+    }
+
+    .marquee-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(var(--glint-color-rgb), 0.55);
+      box-shadow: 0 0 8px rgba(var(--glint-color-rgb), 0.45);
+      flex-shrink: 0;
+    }
+
+    @keyframes marquee-scroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* ==========================================================================
+       7. BOTÕES INTERATIVOS (REFLEXO, PÍLULA MAGNÉTICA & PREENCHIMENTO LÍQUIDO)
+       ========================================================================== */
+    .buttons-showcase {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 6px;
+    }
+
+    /* 7.1 Botão com Reflexo na Borda */
+    .btn-reflexo {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 26px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      background-color: var(--comp-bg);
+      text-decoration: none;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      isolation: isolate;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-reflexo::before {
+      content: "";
+      position: absolute;
+      inset: calc(var(--border-thickness) * -1);
+      border-radius: inherit;
+      padding: var(--border-thickness);
+      background: conic-gradient(
+        from var(--angulo-reflexo),
+        rgba(var(--glint-color-rgb), 0.08) 0%,
+        rgba(var(--glint-color-rgb), 0.08) 32%,
+        rgba(var(--glint-color-rgb), 0.14) 40%,
+        rgba(var(--glint-color-rgb), 0.08) 48%,
+        rgba(var(--glint-color-rgb), 0.08) 76%,
+        rgba(var(--glint-color-rgb), var(--glint-intensity)) 88%,
+        rgba(var(--glint-color-rgb), 0.08) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      animation: girar-reflexo var(--glint-duration) linear infinite;
+    }
+
+    .btn-reflexo svg {
+      transition: transform 0.2s ease;
+    }
+
+    .btn-reflexo:hover {
+      background-color: #1b1b20;
+      transform: translateY(-1px);
+    }
+
+    .btn-reflexo:hover svg {
+      transform: translateX(3px);
+    }
+
+    /* 7.2 Pílula Magnética */
+    .btn-magnetic {
+      padding: 13px 26px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      background: var(--comp-bg-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+    }
+
+    .btn-magnetic:hover {
+      border-color: var(--border-strong);
+    }
+
+    .btn-magnetic span {
+      display: inline-block;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    /* 7.3 Preenchimento Líquido */
+    .btn-liquid {
+      position: relative;
+      padding: 13px 26px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      cursor: pointer;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .btn-liquid::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 105%;
+      width: 165%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--text-primary);
+      transform: translateX(-50%);
+      transition: top 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 0;
+    }
+
+    .btn-liquid span {
+      position: relative;
+      z-index: 1;
+      transition: color 0.3s ease;
+    }
+
+    .btn-liquid:hover::before {
+      top: -45%;
+    }
+
+    .btn-liquid:hover span {
+      color: #09090b;
+    }
+
+    /* 7.4 Pílula Fosca com Reflexo Esmeralda (Specular WhatsApp Pill) */
+    .wa-specular-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      background: var(--comp-bg);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      isolation: isolate;
+      transition: transform 0.18s ease, background-color 0.2s ease;
+    }
+
+    .wa-specular-pill::before {
+      content: "";
+      position: absolute;
+      inset: calc(var(--border-thickness) * -1);
+      border-radius: inherit;
+      padding: var(--border-thickness);
+      background: conic-gradient(
+        from var(--angulo-reflexo),
+        rgba(255, 255, 255, 0.08) 0%,
+        rgba(255, 255, 255, 0.08) 70%,
+        rgba(37, 211, 102, 0.92) 86%,
+        rgba(255, 255, 255, 0.08) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      animation: girar-reflexo var(--glint-duration) linear infinite;
+    }
+
+    .wa-specular-pill:hover {
+      background: #1b1b20;
+      transform: translateY(-1px);
+    }
+
+    /* 7.5 Widget Flutuante Expansível (Concierge Bubble) */
+    .wa-widget {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      z-index: 65;
+      transition: bottom 0.3s ease;
+    }
+
+    .wa-panel {
+      width: 280px;
+      max-width: calc(100vw - 32px);
+      padding: 15px;
+      border-radius: 18px;
+      background: rgba(var(--comp-bg-rgb), 0.95);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.85);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .wa-panel[hidden] {
+      display: none;
+    }
+
+    .wa-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+    }
+
+    .wa-panel-head button {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 14px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .wa-panel-head button:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .wa-panel p {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .wa-panel a {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--comp-bg-alt);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 500;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .wa-panel a:hover {
+      background: #1d1d24;
+      border-color: rgba(37, 211, 102, 0.45);
+      transform: translateX(2px);
+    }
+
+    .wa-fab {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(37, 211, 102, 0.72);
+      background: var(--comp-bg);
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.8), 0 0 18px -4px rgba(37, 211, 102, 0.28);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .wa-fab:hover {
+      transform: translateY(-2px) scale(1.03);
+      border-color: #25D366;
+      box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.85), 0 0 22px -2px rgba(37, 211, 102, 0.42);
+    }
+
+    /* ==========================================================================
+       8. CARD BENTO COM REFLEXO (bento-card)
+       ========================================================================== */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+
+    .bento-card {
+      position: relative;
+      padding: 24px;
+      border-radius: 18px;
+      background: var(--comp-bg);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      isolation: isolate;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .bento-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .bento-card.has-reflexo {
+      border-color: transparent;
+    }
+
+    .bento-card.has-reflexo::before {
+      content: "";
+      position: absolute;
+      inset: calc(var(--border-thickness) * -1);
+      border-radius: inherit;
+      padding: var(--border-thickness);
+      background: conic-gradient(
+        from var(--angulo-reflexo),
+        rgba(var(--glint-color-rgb), 0.08) 0%,
+        rgba(var(--glint-color-rgb), 0.08) 74%,
+        rgba(var(--glint-color-rgb), var(--glint-intensity)) 88%,
+        rgba(var(--glint-color-rgb), 0.08) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      animation: girar-reflexo calc(var(--glint-duration) * 1.2) linear infinite;
+    }
+
+    .bento-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--comp-bg-alt);
+      border: 1px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+    }
+
+    .bento-card h3 {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    .bento-card p {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .bento-metric {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .bento-metric strong {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .bento-metric span {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .bento-span-7 { grid-column: span 7; }
+    .bento-span-5 { grid-column: span 5; }
+    .bento-span-4 { grid-column: span 4; }
+    .bento-span-8 { grid-column: span 8; }
+
+    /* ==========================================================================
+       10. OFERTA: COMPARADOR TUDO-EM-UM, RASPADINHA & BÔNUS EMPILHADOS
+       ========================================================================== */
+    .offer-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    /* 10.1 Comparador Ferramentas Separadas vs. Tudo-em-Um */
+    .vs-allinone-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 10px;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vs-sep {
+      padding: 16px;
+      border-radius: 16px;
+      background: var(--comp-bg-alt);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .vs-sep small {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .vs-sep ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .vs-sep li,
+    .vs-old,
+    .vs-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .vs-old {
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+    }
+
+    .vs-old strong {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    .vs-uni {
+      position: relative;
+      padding: 18px;
+      border-radius: 16px;
+      background: var(--comp-bg);
+      isolation: isolate;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .vs-uni::before {
+      content: "";
+      position: absolute;
+      inset: calc(var(--border-thickness) * -1);
+      border-radius: inherit;
+      padding: var(--border-thickness);
+      background: conic-gradient(
+        from var(--angulo-reflexo),
+        rgba(var(--glint-color-rgb), 0.08) 0%,
+        rgba(var(--glint-color-rgb), 0.08) 74%,
+        rgba(var(--glint-color-rgb), var(--glint-intensity)) 88%,
+        rgba(var(--glint-color-rgb), 0.08) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      animation: girar-reflexo var(--glint-duration) linear infinite;
+    }
+
+    .vs-head span {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #22c55e;
+      background: rgba(34, 197, 94, 0.14);
+    }
+
+    .vs-price strong {
+      font-size: 28px;
+      margin-right: 4px;
+    }
+
+    .vs-price small {
+      color: var(--text-secondary);
+    }
+
+    .vs-uni p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .vs-uni button {
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: none;
+      background: var(--text-primary);
+      color: #09090b;
+      font: 600 12.5px inherit;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .vs-uni button:hover {
+      transform: translateY(-1px);
+      opacity: 0.92;
+    }
+
+    /* 10.3 Raspadinha Acetinada Digital (Canvas + Touch) */
+    .scratch-box-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .scratch-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .scratch-title-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .scratch-progress-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .scratch-progress-pill.done {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.38);
+      color: #4ade80;
+    }
+
+    .scratch-reset-btn {
+      font-family: inherit;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 5px 10px;
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .scratch-reset-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .scratch-stage {
+      position: relative;
+      width: 100%;
+      height: 152px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, rgba(var(--glint-color-rgb), 0.12), var(--comp-bg) 75%);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      isolation: isolate;
+      transition: box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+
+    .scratch-stage.is-revealed {
+      border-color: transparent;
+      box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.75);
+    }
+
+    .scratch-stage.is-revealed::before {
+      content: "";
+      position: absolute;
+      inset: calc(var(--border-thickness) * -1);
+      border-radius: inherit;
+      padding: var(--border-thickness);
+      background: conic-gradient(
+        from var(--angulo-reflexo),
+        rgba(var(--glint-color-rgb), 0.08) 0%,
+        rgba(var(--glint-color-rgb), 0.08) 74%,
+        rgba(var(--glint-color-rgb), var(--glint-intensity)) 88%,
+        rgba(var(--glint-color-rgb), 0.08) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      animation: girar-reflexo var(--glint-duration) linear infinite;
+    }
+
+    .scratch-prize {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      padding: 14px;
+    }
+
+    .scratch-prize-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #4ade80;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .scratch-prize strong {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .scratch-coupon-btn {
+      margin-top: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px dashed var(--border-strong);
+      border-radius: 8px;
+      padding: 5px 11px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .scratch-coupon-btn:hover {
+      background: rgba(255, 255, 255, 0.13);
+      transform: translateY(-1px);
+    }
+
+    #scratchCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #scratchCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* 10.4 Cards de Bônus Empilhados */
+    .bonus-stack-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .bonus-stack-card {
+      position: relative;
+      padding: 18px;
+      border-radius: 16px;
+      background: var(--comp-bg);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      isolation: isolate;
+    }
+
+    .bonus-stack-card::before {
+      content: "";
+      position: absolute;
+      inset: calc(var(--border-thickness) * -1);
+      border-radius: inherit;
+      padding: var(--border-thickness);
+      background: conic-gradient(
+        from var(--angulo-reflexo),
+        rgba(var(--glint-color-rgb), 0.08) 0%,
+        rgba(var(--glint-color-rgb), 0.08) 74%,
+        rgba(var(--glint-color-rgb), var(--glint-intensity)) 88%,
+        rgba(var(--glint-color-rgb), 0.08) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      animation: girar-reflexo calc(var(--glint-duration) * 1.5) linear infinite;
+    }
+
+    .bs-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .bs-top strong {
+      color: var(--text-primary);
+    }
+
+    .bs-body {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .bs-thumb {
+      width: 56px;
+      height: 52px;
+      border-radius: 10px;
+      background: var(--comp-bg-alt);
+      border: 1px solid var(--border-strong);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .bs-thumb span {
+      height: 4px;
+      border-radius: 99px;
+      background: var(--text-secondary);
+      opacity: 0.6;
+    }
+
+    .bs-thumb span:first-child {
+      width: 65%;
+    }
+
+    .bs-body h4 {
+      margin: 0 0 4px;
+      font-size: 13.5px;
+    }
+
+    .bs-body p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .bs-foot {
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--comp-bg-alt);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* 10.5 Ilustração Dinâmica: Voucher VIP Ouro 3D */
+    .voucher-3d-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .voucher-3d-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .voucher-3d-header strong {
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .il-canvas {
+      padding: 30px 20px;
+      border-radius: 16px;
+      background-color: var(--comp-bg);
+      background-image: radial-gradient(circle, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+      perspective: 1000px;
+      overflow: hidden;
+    }
+
+    .il-3d-float {
+      transform-style: preserve-3d;
+      animation: ilFloat3D 5.8s ease-in-out infinite;
+    }
+
+    .il-3d-scene.is-interacting .il-3d-float {
+      animation-play-state: paused;
+    }
+
+    .il-3d-tilt {
+      transform-style: preserve-3d;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .il-voucher {
+      position: relative;
+      width: 266px;
+      max-width: 100%;
+      height: 124px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #f8e5b4 0%, #d8b163 26%, #b38634 52%, #ead08d 76%, #9e7326 100%);
+      border: 1.5px solid #fff3cf;
+      box-shadow: inset 0 1.5px 1px rgba(255, 249, 224, 0.85), 0 20px 38px rgba(0, 0, 0, 0.45);
+      color: #171003;
+      display: grid;
+      grid-template-columns: 1fr 1px 66px;
+      cursor: pointer;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .il-gold-sheen {
+      position: absolute;
+      top: -20%;
+      bottom: -20%;
+      left: 0;
+      width: 68px;
+      background: linear-gradient(90deg, transparent, rgba(255, 252, 240, 0.68), transparent);
+      transform: translate3d(-110px, 0, 0) skewX(-24deg);
+      animation: ilGoldSweep 3.8s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+      pointer-events: none;
+    }
+
+    .il-3d-glare {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(220px circle at var(--gx, 50%) var(--gy, 35%), rgba(255, 250, 230, 0.34), transparent 68%);
+      pointer-events: none;
+    }
+
+    .il-v-main {
+      position: relative;
+      z-index: 2;
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .il-v-main span {
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      color: rgba(34, 22, 4, 0.74);
+      font-weight: 800;
+    }
+
+    .il-v-main strong {
+      font-size: 27px;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      font-weight: 800;
+    }
+
+    .il-v-main code {
+      align-self: flex-start;
+      padding: 3.5px 9px;
+      border-radius: 6px;
+      background: #1a1204;
+      color: #f7e4b2;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .il-v-perf {
+      margin: 11px 0;
+      border-left: 1.5px dashed rgba(34, 22, 4, 0.34);
+    }
+
+    .il-v-stub {
+      display: grid;
+      place-items: center;
+    }
+
+    .il-v-stub span {
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: #1a1204;
+      color: #f4dc9e;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+    }
+
+    @keyframes ilGoldSweep {
+      0% { transform: translate3d(-120px, 0, 0) skewX(-24deg); }
+      55%, 100% { transform: translate3d(340px, 0, 0) skewX(-24deg); }
+    }
+
+    @keyframes ilFloat3D {
+      0%, 100% { transform: translate3d(0, -4px, 0) rotateX(3.5deg) rotateY(-4.5deg); }
+      50% { transform: translate3d(0, 5px, 6px) rotateX(-3deg) rotateY(4.5deg); }
+    }
+
+    /* ==========================================================================
+       11. DEPOIMENTOS & ACORDEÃO FAQ
+       ========================================================================== */
+    .social-faq-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 18px;
+      align-items: start;
+      margin-bottom: 22px;
+    }
+
+    .testi-reflexo-card {
+      position: relative;
+      padding: 22px;
+      border-radius: 18px;
+      background: var(--comp-bg);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      isolation: isolate;
+    }
+
+    .testi-reflexo-card::before {
+      content: "";
+      position: absolute;
+      inset: calc(var(--border-thickness) * -1);
+      border-radius: inherit;
+      padding: var(--border-thickness);
+      background: conic-gradient(
+        from var(--angulo-reflexo),
+        rgba(var(--glint-color-rgb), 0.08) 0%,
+        rgba(var(--glint-color-rgb), 0.08) 30%,
+        rgba(var(--glint-color-rgb), 0.22) 40%,
+        rgba(var(--glint-color-rgb), 0.08) 50%,
+        rgba(var(--glint-color-rgb), 0.08) 74%,
+        rgba(var(--glint-color-rgb), var(--glint-intensity)) 88%,
+        rgba(var(--glint-color-rgb), 0.08) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      animation: girar-reflexo calc(var(--glint-duration) * 1.15) linear infinite;
+    }
+
+    .testi-quote-mark {
+      font-family: Georgia, serif;
+      font-size: 38px;
+      line-height: 0.7;
+      color: var(--text-secondary);
+    }
+
+    .testi-text {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      font-weight: 500;
+    }
+
+    .testi-author {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .testi-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--comp-bg-alt);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .testi-author strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .testi-author span {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .faq-reflexo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      color: var(--text-primary);
+    }
+
+    .faq-reflexo-item {
+      position: relative;
+      border-radius: 14px;
+      background: var(--comp-bg);
+      border: 1px solid var(--border-subtle);
+      isolation: isolate;
+    }
+
+    .faq-reflexo-item.is-open {
+      border-color: transparent;
+    }
+
+    .faq-reflexo-item.is-open::before {
+      content: "";
+      position: absolute;
+      inset: calc(var(--border-thickness) * -1);
+      border-radius: inherit;
+      padding: var(--border-thickness);
+      background: conic-gradient(
+        from var(--angulo-reflexo),
+        rgba(var(--glint-color-rgb), 0.08) 0%,
+        rgba(var(--glint-color-rgb), 0.08) 74%,
+        rgba(var(--glint-color-rgb), var(--glint-intensity)) 88%,
+        rgba(var(--glint-color-rgb), 0.08) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      animation: girar-reflexo calc(var(--glint-duration) * 1.15) linear infinite;
+    }
+
+    .faq-trigger {
+      width: 100%;
+      padding: 14px 16px;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font: 500 13.5px/1.4 inherit;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      border-radius: inherit;
+    }
+
+    .faq-plus {
+      font-size: 18px;
+      color: var(--text-secondary);
+      transition: transform 0.25s ease;
+    }
+
+    .is-open .faq-plus {
+      transform: rotate(45deg);
+      color: var(--text-primary);
+    }
+
+    .faq-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+
+    .is-open .faq-collapse {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .faq-inner {
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .faq-inner p {
+      margin: 0;
+      padding: 0 16px 14px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .testi-marquee-wrap {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    }
+
+    .testi-track {
+      display: flex;
+      width: max-content;
+    }
+
+    .testi-track.move-left {
+      animation: t-left 22s linear infinite;
+    }
+
+    .testi-track.move-right {
+      animation: t-right 20s linear infinite;
+    }
+
+    .testi-marquee-wrap:hover .testi-track {
+      animation-play-state: paused;
+    }
+
+    .testi-group {
+      display: flex;
+      gap: 10px;
+      padding-right: 10px;
+    }
+
+    .mini-quote {
+      min-width: 220px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--comp-bg);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 12.5px;
+    }
+
+    .mini-quote small {
+      display: block;
+      margin-top: 6px;
+      color: var(--text-secondary);
+    }
+
+    @keyframes t-left {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    @keyframes t-right {
+      from { transform: translateX(-50%); }
+      to { transform: translateX(0); }
+    }
+
+    /* ==========================================================================
+       12. PAINEL DE CUSTOMIZAÇÃO & EXPORTADOR DE CÓDIGO
+       ========================================================================== */
+    .panel-card {
+      padding: 24px;
+      border-radius: 20px;
+      background: rgba(var(--comp-bg-rgb), 0.9);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .viewport-switcher {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--comp-bg-alt);
+      border: 1px solid var(--border-subtle);
+      gap: 4px;
+    }
+
+    .vp-btn {
+      padding: 7px 12px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-secondary);
+      font: 500 12px inherit;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .vp-btn.active {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--comp-bg-alt);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .control-label .val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-primary);
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input[type="color"] {
+      width: 36px;
+      height: 32px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+      padding: 2px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #f4f4f5;
+      cursor: pointer;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: rgba(9, 9, 11, 0.7);
+      color: var(--text-primary);
+      font: 400 12.5px inherit;
+    }
+
+    input[type="text"]:focus-visible,
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid rgba(var(--glint-color-rgb), 0.7);
+      outline-offset: 2px;
+    }
+
+    .toggle-pill-btn {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+      font: 500 11.5px inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .toggle-pill-btn.active,
+    .toggle-pill-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--border-strong);
+    }
+
+    .code-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .code-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .code-tab {
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: var(--comp-bg-alt);
+      color: var(--text-secondary);
+      font: 500 12px inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .code-tab.active {
+      background: #f4f4f5;
+      color: #09090b;
+      border-color: #f4f4f5;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      font: 500 12.5px inherit;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .copy-btn.copied {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #4ade80;
+    }
+
+    .code-box {
+      border-radius: 14px;
+      background: #0b0b0e;
+      border: 1px solid var(--border-subtle);
+      padding: 16px;
+      max-height: 360px;
+      overflow: auto;
+    }
+
+    .code-box pre {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #e4e4e7;
+      white-space: pre;
+    }
+
+    /* ==========================================================================
+       12.1 FOOTER SPLIT COM PRÉ-CTA DE CONVERSÃO
+       ========================================================================== */
+    .ft-split {
+      border-radius: 16px;
+      background: var(--comp-bg);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+
+    .ft-split-cta {
+      padding: 22px 24px;
+      background: var(--comp-bg-alt);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .ft-split-cta h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .ft-split-cta p {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .ft-cta-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: var(--comp-bg);
+      color: var(--text-primary);
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      isolation: isolate;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .ft-cta-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: var(--border-thickness);
+      background: conic-gradient(
+        from var(--angulo-reflexo),
+        rgba(var(--glint-color-rgb), 0.08) 0%,
+        rgba(var(--glint-color-rgb), var(--glint-intensity)) 45%,
+        rgba(var(--glint-color-rgb), 0.16) 80%,
+        rgba(var(--glint-color-rgb), 0.08) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      animation: girar-reflexo var(--glint-duration) linear infinite;
+    }
+
+    .ft-cta-btn:hover {
+      background: #1b1b20;
+      transform: translateY(-1px);
+    }
+
+    .ft-split-body {
+      padding: 22px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .ft-brand {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .ft-addr {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .ft-cols {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px;
+    }
+
+    .ft-cols h4 {
+      margin: 0 0 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .ft-cols a {
+      display: block;
+      padding: 3px 0;
+      font-size: 13px;
+      color: var(--text-primary);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .ft-cols a:hover {
+      color: var(--text-secondary);
+    }
+
+    .ft-split-bottom {
+      padding: 13px 24px;
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(9, 9, 11, 0.35);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .ft-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11.5px;
+    }
+
+    .ft-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.65);
+    }
+
+    /* ==========================================================================
+       13. RESPONSIVIDADE & SIMULAÇÃO DE DISPOSITIVO
+       ========================================================================== */
+    @media (max-width: 768px) {
+      .navbar-reflexo {
+        display: none;
+      }
+
+      .mobile-dock-wrapper {
+        display: flex;
+      }
+
+      .wa-widget {
+        bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+        right: 16px;
+      }
+
+      .bento-span-7,
+      .bento-span-5,
+      .bento-span-4,
+      .bento-span-8 {
+        grid-column: span 12;
+      }
+
+      .offer-layout,
+      .social-faq-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .vs-allinone-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    body.force-mobile .navbar-reflexo {
+      display: none !important;
+    }
+
+    body.force-mobile .mobile-dock-wrapper {
+      display: flex !important;
+    }
+
+    body.force-mobile .wa-widget {
+      bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+      right: 16px !important;
+    }
+
+    body.force-desktop .navbar-reflexo {
+      display: flex !important;
+    }
+
+    body.force-desktop .mobile-dock-wrapper {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- 1. PLANO DE FUNDO: TEXTURA FOSCA GRANULADA -->
+  <div class="bg-anodized-grain" aria-hidden="true">
+    <span class="grain-layer"></span>
+  </div>
+
+  <!-- 2A. NAVBAR RETRÁTIL NO TOPO (EXCLUSIVA PARA COMPUTADOR) -->
+  <header class="navbar-reflexo" id="navbar">
+    <a href="#topo" class="nav-brand">SuaMarca</a>
+    <nav class="nav-links" aria-label="Navegação desktop">
+      <a href="#bento" data-nav="bento">Componentes</a>
+      <a href="#oferta" data-nav="oferta">Oferta</a>
+      <a href="#depoimentos" data-nav="depoimentos">Provas</a>
+    </nav>
+    <button class="nav-cta" id="ctaNavBtn" type="button">Começar</button>
+  </header>
+
+  <!-- 2B. DOCK FLUTUANTE NA BASE (EXCLUSIVO PARA CELULAR) -->
+  <div class="mobile-dock-wrapper">
+    <nav class="dock-navbar" id="dockNavbar" aria-label="Navegação mobile">
+      <a href="#topo" class="dock-item active" data-section="topo" aria-label="Início">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5Z" />
+        </svg>
+        <span>Início</span>
+      </a>
+      <a href="#bento" class="dock-item" data-section="bento" aria-label="Bento">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <polygon points="12 2 2 7 12 12 22 7 12 2" />
+          <polyline points="2 17 12 22 22 17" />
+          <polyline points="2 12 12 17 22 12" />
+        </svg>
+        <span>Bento</span>
+      </a>
+      <a href="#oferta" class="dock-item" data-section="oferta" aria-label="Oferta">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+        </svg>
+        <span>Oferta</span>
+      </a>
+      <a href="#depoimentos" class="dock-item" data-section="depoimentos" aria-label="Provas">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 16v-4" />
+          <path d="M12 8h.01" />
+        </svg>
+        <span>Provas</span>
+      </a>
+      <span class="dock-divider" aria-hidden="true"></span>
+      <a href="#codigo" class="dock-item" data-section="codigo" aria-label="Código">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <polyline points="16 18 22 12 16 6" />
+          <polyline points="8 6 2 12 8 18" />
+        </svg>
+        <span>Código</span>
+      </a>
+    </nav>
+  </div>
+
+  <main class="page-content">
+    <!-- 3. HEADLINE & BOTÕES INTERATIVOS -->
+    <section id="topo" class="hero-headline">
+      <div class="headline-badge">
+        <span>Modo ativo:</span>
+        <strong id="activeModeLabel">Automático (Desktop: Navbar / Celular: Dock)</strong>
+      </div>
+
+      <h1 class="hero-title" id="previewHeadlineTitle">
+        Interfaces escuras com reflexo de precisão
+      </h1>
+
+      <p class="headline-subtitle" id="previewHeadlineSubtitle">
+        Navbar retrátil no topo para computador, dock flutuante na base para celular e biblioteca completa de componentes com acabamento fosco e borda especular.
+      </p>
+
+      <!-- Botões: Reflexo na Borda + Pílula Magnética + Preenchimento Líquido -->
+      <div class="buttons-showcase">
+        <a href="#codigo" class="btn-reflexo">
+          <span id="previewHeadlineCtaText">Explorar plataforma</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14"/>
+            <path d="m12 5 7 7-7 7"/>
+          </svg>
+        </a>
+
+        <button class="btn-magnetic" type="button">
+          <span>Atração Magnética</span>
+        </button>
+
+        <button class="btn-liquid" type="button">
+          <span>Explorar coleção</span>
+        </button>
+
+        <a class="wa-specular-pill" data-wa-msg="Ol%C3%A1%21%20Quero%20falar%20no%20WhatsApp." href="https://wa.me/5511999998888?text=Ol%C3%A1%21%20Quero%20falar%20no%20WhatsApp." target="_blank" rel="noopener">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path fill="#25D366" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm5.79 14.07c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.14.11-1.84-.11-.42-.14-.97-.32-1.66-.62-2.92-1.26-4.83-4.21-4.98-4.4-.15-.2-1.19-1.58-1.19-3.02 0-1.44.75-2.15 1.02-2.44.27-.29.59-.36.79-.36.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.83 2.02.9 2.17.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.36 1.46.3.15.47.12.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.73.81 2.02.96.3.15.5.22.57.34.07.12.07.7-.17 1.38Z"/>
+          </svg>
+          <span>Falar no WhatsApp</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 3.1 FAIXA ROLANTE INFINITA (MARQUEE) -->
+    <div class="kit-component banner-marquee" data-component="banner-marquee" aria-label="Destaques do sistema">
+      <div class="banner-marquee-track">
+        <div class="banner-marquee-group">
+          <span class="marquee-item"><span class="marquee-dot"></span>Borda Especular com Mask Composite</span>
+          <span class="marquee-item"><span class="marquee-dot"></span>Navbar Retrátil no Computador</span>
+          <span class="marquee-item"><span class="marquee-dot"></span>Dock Flutuante Exclusivo no Celular</span>
+          <span class="marquee-item"><span class="marquee-dot"></span>Textura Fosca Granulada</span>
+          <span class="marquee-item"><span class="marquee-dot"></span>Raspadinha Acetinada em Canvas</span>
+          <span class="marquee-item"><span class="marquee-dot"></span>Tokens CSS Sincronizados</span>
+        </div>
+        <div class="banner-marquee-group" aria-hidden="true">
+          <span class="marquee-item"><span class="marquee-dot"></span>Borda Especular com Mask Composite</span>
+          <span class="marquee-item"><span class="marquee-dot"></span>Navbar Retrátil no Computador</span>
+          <span class="marquee-item"><span class="marquee-dot"></span>Dock Flutuante Exclusivo no Celular</span>
+          <span class="marquee-item"><span class="marquee-dot"></span>Textura Fosca Granulada</span>
+          <span class="marquee-item"><span class="marquee-dot"></span>Raspadinha Acetinada em Canvas</span>
+          <span class="marquee-item"><span class="marquee-dot"></span>Tokens CSS Sincronizados</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. CARD BENTO COM REFLEXO (bento-card) -->
+    <section id="bento" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">01 · Arquitetura Bento</span>
+          <h2 class="section-title">Card Bento com Reflexo na Borda</h2>
+          <p class="section-subtitle">Grade modular assimétrica com tokens escuros (#141417), bordas sutis e reflexo especular nos blocos principais.</p>
+        </div>
+      </div>
+
+      <div class="bento-grid">
+        <article class="bento-card has-reflexo bento-span-7">
+          <div>
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                <polyline points="2 17 12 22 22 17"/>
+                <polyline points="2 12 12 17 22 12"/>
+              </svg>
+            </div>
+            <h3 style="margin-top: 14px;">Borda Especular com Mask Composite</h3>
+            <p>O reflexo gira continuamente ao redor da borda sem interferir no fundo interno translúcido ou fosco do cartão.</p>
+          </div>
+          <div class="bento-metric">
+            <strong>1.5px</strong>
+            <span>Espessura padrão ajustável em tempo real</span>
+          </div>
+        </article>
+
+        <article class="bento-card bento-span-5">
+          <div>
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+                <line x1="12" y1="18" x2="12.01" y2="18"/>
+              </svg>
+            </div>
+            <h3 style="margin-top: 14px;">Mobile-First &amp; Desktop</h3>
+            <p>Navbar retrátil no computador e dock inferior flutuante exclusivo para telas móveis.</p>
+          </div>
+          <div class="bento-metric">
+            <strong>&le; 768px</strong>
+            <span>Troca automática entre Navbar e Dock</span>
+          </div>
+        </article>
+
+        <article class="bento-card bento-span-4">
+          <div>
+            <h3>Textura Granulada</h3>
+            <p>Ruído fractal SVG leve sobre gradiente radial escuro para profundidade tátil sem pesar o carregamento.</p>
+          </div>
+          <div class="bento-metric">
+            <strong>0 KB</strong>
+            <span>Assets externos necessários</span>
+          </div>
+        </article>
+
+        <article class="bento-card has-reflexo bento-span-8">
+          <div>
+            <h3>Tokens Sincronizados em Todo o Sistema</h3>
+            <p>Altere uma única variável CSS e veja botões, navbar, dock, bento cards, comparador, depoimentos e acordeão responderem juntos.</p>
+          </div>
+          <div class="bento-metric">
+            <strong>100%</strong>
+            <span>HTML, CSS e JavaScript vanilla prontos para copiar e colar</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. COMPARADOR TUDO-EM-UM, CARDS DE BÔNUS EMPILHADOS & RASPADINHA -->
+    <section id="oferta" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">02 · Conversão &amp; Gamificação</span>
+          <h2 class="section-title">Comparador, Bônus, Raspadinha &amp; Voucher 3D</h2>
+          <p class="section-subtitle">Blocos de oferta de alta clareza visual combinados com interação tátil em Canvas e perspectiva 3D.</p>
+        </div>
+      </div>
+
+      <div class="offer-layout">
+        <!-- Coluna Esquerda: Comparador + Raspadinha Acetinada -->
+        <div>
+          <!-- Comparador "Ferramentas Separadas vs. Tudo-em-Um" -->
+          <section class="vs-allinone-grid" aria-label="Comparador de planos">
+            <div class="vs-sep">
+              <small>Ferramentas avulsas</small>
+              <ul>
+                <li><span>UI System</span><span>R$ 95</span></li>
+                <li><span>Hospedagem</span><span>R$ 79</span></li>
+                <li><span>Analytics</span><span>R$ 65</span></li>
+                <li><span>Auth &amp; API</span><span>R$ 89</span></li>
+              </ul>
+              <div class="vs-old"><span>Total</span><strong>R$ 328/mês</strong></div>
+            </div>
+            <div class="vs-uni">
+              <div class="vs-head"><strong>Tudo-em-Um</strong><span>-76%</span></div>
+              <div class="vs-price"><strong>R$ 79</strong><small>/mês</small></div>
+              <p>Tudo unificado em uma única assinatura limpa.</p>
+              <button type="button" id="unifyBtn">Unificar agora</button>
+            </div>
+          </section>
+
+          <!-- Raspadinha Acetinada Digital -->
+          <div class="scratch-box-wrap">
+            <div class="scratch-header-row">
+              <div class="scratch-title-meta">
+                <span>Raspadinha Acetinada</span>
+                <span class="scratch-progress-pill" id="scratchProgressLabel">0% raspado</span>
+              </div>
+              <button type="button" class="scratch-reset-btn" id="resetScratchBtn">Resetar camada</button>
+            </div>
+            <section class="scratch-stage" id="scratchStage">
+              <div class="scratch-prize">
+                <span class="scratch-prize-tag">Prêmio desbloqueado</span>
+                <strong>+30 dias grátis · Pack VIP</strong>
+                <button type="button" class="scratch-coupon-btn" id="copyCouponBtn" title="Copiar cupom">
+                  <span>Cupom: VIP30</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                </button>
+              </div>
+              <canvas id="scratchCanvas" width="720" height="304"></canvas>
+            </section>
+          </div>
+        </div>
+
+        <!-- Coluna Direita: 2 Exemplos de Card de Bônus Empilhado com Reflexo -->
+        <div class="bonus-stack-list">
+          <!-- Exemplo 01 -->
+          <article class="bonus-stack-card">
+            <div class="bs-top">
+              <span>Bônus #01 · Grátis hoje</span>
+              <span><s>De R$ 147</s> <strong>R$ 0,00 incluso</strong></span>
+            </div>
+            <div class="bs-body">
+              <div class="bs-thumb" aria-hidden="true"><span></span><span></span></div>
+              <div>
+                <h4>Kit de Componentes Figma + Tokens</h4>
+                <p>Arquivo estruturado com variáveis de tema escuro e claro pronto para prototipação.</p>
+              </div>
+            </div>
+            <div class="bs-foot"><span>Incluído automaticamente</span><span>✓</span></div>
+          </article>
+
+          <!-- Exemplo 02 -->
+          <article class="bonus-stack-card">
+            <div class="bs-top">
+              <span>Bônus #02 · Acesso imediato</span>
+              <span><s>De R$ 197</s> <strong>R$ 0,00 incluso</strong></span>
+            </div>
+            <div class="bs-body">
+              <div class="bs-thumb" aria-hidden="true"><span></span><span></span></div>
+              <div>
+                <h4>Pack de Seções &amp; Landing Pages Prontas</h4>
+                <p>Layouts completos com navbar retrátil, dock mobile e blocos de conversão otimizados.</p>
+              </div>
+            </div>
+            <div class="bs-foot"><span>Liberado na ativação</span><span>✓</span></div>
+          </article>
+
+          <!-- Ilustração Dinâmica: Voucher VIP Ouro 3D -->
+          <div class="voucher-3d-wrap">
+            <div class="voucher-3d-header">
+              <strong>Voucher VIP Ouro 3D</strong>
+              <span>Passe o cursor para inclinar · Clique para copiar</span>
+            </div>
+            <div class="il-canvas il-3d-scene" data-tilt="17">
+              <div class="il-3d-float">
+                <div class="il-3d-tilt">
+                  <div class="il-voucher" id="ilVoucher" role="button" tabindex="0" aria-label="Copiar código do Voucher VIP">
+                    <div class="il-gold-sheen"></div>
+                    <div class="il-3d-glare"></div>
+                    <div class="il-v-main">
+                      <span>VOUCHER EXCLUSIVO</span>
+                      <strong>30% OFF</strong>
+                      <code id="ilVoucherCode">STUDIO30</code>
+                    </div>
+                    <div class="il-v-perf"></div>
+                    <div class="il-v-stub"><span>VIP</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. DEPOIMENTOS (CARD + MARQUEE DUPLO) & ACORDEÃO FAQ -->
+    <section id="depoimentos" class="section-block">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">03 · Prova Social &amp; Dúvidas</span>
+          <h2 class="section-title">Depoimentos &amp; Acordeão com Reflexo Ativo</h2>
+          <p class="section-subtitle">Card em destaque com reflexo na borda, marquee duplo contínuo e FAQ que ilumina o item aberto.</p>
+        </div>
+      </div>
+
+      <div class="social-faq-grid">
+        <!-- Coluna Esquerda: Card de Depoimento com Reflexo na Borda -->
+        <article class="testi-reflexo-card">
+          <span class="testi-quote-mark" aria-hidden="true">“</span>
+          <p class="testi-text">“A consistência visual do nosso produto deu um salto imediato. Cada card e botão transmite cuidado real de engenharia.”</p>
+          <footer class="testi-author">
+            <span class="testi-avatar">AL</span>
+            <div>
+              <strong>Amanda Lacerda</strong>
+              <span>Head de Design · Lumina Tech</span>
+            </div>
+          </footer>
+        </article>
+
+        <!-- Coluna Direita: Acordeão Fosco com Reflexo na Borda Ativa -->
+        <section class="faq-reflexo-list" id="faqReflexo" aria-label="Perguntas frequentes">
+          <div class="faq-reflexo-item is-open">
+            <button type="button" class="faq-trigger" aria-expanded="true">
+              <span>Posso usar os componentes em projetos comerciais?</span>
+              <span class="faq-plus">+</span>
+            </button>
+            <div class="faq-collapse">
+              <div class="faq-inner">
+                <p>Sim. A licença cobre projetos ilimitados para sua empresa ou clientes finais, sem royalties recorrentes.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-reflexo-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Os estilos já suportam Escuro e Claro?</span>
+              <span class="faq-plus">+</span>
+            </button>
+            <div class="faq-collapse">
+              <div class="faq-inner">
+                <p>Todos os tokens e bordas especulares se adaptam automaticamente via variáveis CSS e atributo data-theme.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-reflexo-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Preciso instalar bibliotecas externas pesadas?</span>
+              <span class="faq-plus">+</span>
+            </button>
+            <div class="faq-collapse">
+              <div class="faq-inner">
+                <p>Não. Cada snippet é autocontido em HTML, CSS puro e JavaScript vanilla leve.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Marquee Duplo de Depoimentos (Rolagem Infinita) -->
+      <div class="testi-marquee-wrap" aria-label="Depoimentos em rolagem">
+        <div class="testi-track move-left">
+          <div class="testi-group">
+            <div class="mini-quote">“Visual impecável logo ao colar.”<small>Ana Paula · Solis</small></div>
+            <div class="mini-quote">“Leve, responsivo e sem bloat.”<small>Pedro Ivo · Grid</small></div>
+            <div class="mini-quote">“Os reflexos na borda elevam o nível.”<small>Camila R. · Vértice</small></div>
+          </div>
+          <div class="testi-group" aria-hidden="true">
+            <div class="mini-quote">“Visual impecável logo ao colar.”<small>Ana Paula · Solis</small></div>
+            <div class="mini-quote">“Leve, responsivo e sem bloat.”<small>Pedro Ivo · Grid</small></div>
+            <div class="mini-quote">“Os reflexos na borda elevam o nível.”<small>Camila R. · Vértice</small></div>
+          </div>
+        </div>
+
+        <div class="testi-track move-right">
+          <div class="testi-group">
+            <div class="mini-quote">“Liquid Glass real no navegador.”<small>Marcos V. · Koda</small></div>
+            <div class="mini-quote">“Funciona liso no celular.”<small>Larissa G. · Ponto</small></div>
+            <div class="mini-quote">“Dock inferior perfeito no mobile.”<small>Rafael T. · Nexo</small></div>
+          </div>
+          <div class="testi-group" aria-hidden="true">
+            <div class="mini-quote">“Liquid Glass real no navegador.”<small>Marcos V. · Koda</small></div>
+            <div class="mini-quote">“Funciona liso no celular.”<small>Larissa G. · Ponto</small></div>
+            <div class="mini-quote">“Dock inferior perfeito no mobile.”<small>Rafael T. · Nexo</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. PAINEL DE CUSTOMIZAÇÃO EM TEMPO REAL & EXPORTADOR DE CÓDIGO -->
+    <section id="codigo" class="section-block">
+      <div class="panel-card">
+        <div class="section-head" style="margin-bottom: 12px;">
+          <div>
+            <span class="section-eyebrow">04 · Customizador &amp; Exportação</span>
+            <h2 class="section-title">Personalize Tokens e Copie Cada Componente</h2>
+            <p class="section-subtitle">Ajuste cores, velocidade, espessura da borda e simule a visualização de celular ou computador.</p>
+          </div>
+
+          <div class="viewport-switcher" role="group" aria-label="Simular dispositivo">
+            <button type="button" class="vp-btn active" data-vp="auto">Automático</button>
+            <button type="button" class="vp-btn" data-vp="mobile">Simular Celular</button>
+            <button type="button" class="vp-btn" data-vp="desktop">Simular PC</button>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-group">
+            <label class="control-label" for="glintColorInput">
+              <span>Cor do Reflexo</span>
+              <span class="val" id="glintColorVal">#FFFFFF</span>
+            </label>
+            <div class="color-row">
+              <input type="color" id="glintColorInput" value="#ffffff" />
+              <button type="button" class="toggle-pill-btn" id="resetBtn">Restaurar Padrão</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="bgColorInput">
+              <span>Fundo dos Componentes</span>
+              <span class="val" id="bgColorVal">#141417</span>
+            </label>
+            <div class="color-row">
+              <input type="color" id="bgColorInput" value="#141417" />
+              <button type="button" class="toggle-pill-btn" id="toggleDockLabelsBtn">Rótulos no Dock: Não</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="speedRange">
+              <span>Velocidade do Reflexo</span>
+              <span class="val" id="speedVal">3.6s</span>
+            </label>
+            <input type="range" id="speedRange" min="1.4" max="8.0" step="0.2" value="3.6" />
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="thicknessRange">
+              <span>Espessura da Borda</span>
+              <span class="val" id="thicknessVal">1.5px</span>
+            </label>
+            <input type="range" id="thicknessRange" min="1" max="3" step="0.5" value="1.5" />
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="intensityRange">
+              <span>Intensidade do Brilho</span>
+              <span class="val" id="intensityVal">0.85</span>
+            </label>
+            <input type="range" id="intensityRange" min="0.25" max="1" step="0.05" value="0.85" />
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">
+              <span>Formato do Dock Mobile</span>
+              <span class="val" id="dockRadiusVal">Pílula (999px)</span>
+            </label>
+            <button type="button" class="toggle-pill-btn active" id="toggleDockShapeBtn">Alternar Pílula / Arredondado</button>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="headlineTitleInput">
+              <span>Título da Headline (H1)</span>
+            </label>
+            <input type="text" id="headlineTitleInput" value="Interfaces escuras com reflexo de precisão" />
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="headlineCtaInput">
+              <span>Botão Principal (Headline)</span>
+            </label>
+            <input type="text" id="headlineCtaInput" value="Explorar plataforma" />
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="waPhoneInput">
+              <span>WhatsApp (DDI + DDD + Número)</span>
+            </label>
+            <input type="text" id="waPhoneInput" value="5511999998888" />
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="voucherCodeInput">
+              <span>Código do Voucher VIP 3D</span>
+            </label>
+            <input type="text" id="voucherCodeInput" value="STUDIO30" />
+          </div>
+        </div>
+
+        <!-- Seletor de Snippets & Botão Copiar -->
+        <div class="code-toolbar">
+          <div class="code-tabs" role="tablist">
+            <button type="button" class="code-tab active" data-tab="nav-dock">Navbar + Dock Mobile</button>
+            <button type="button" class="code-tab" data-tab="headline">Headline (Hero)</button>
+            <button type="button" class="code-tab" data-tab="marquee">Faixa Marquee</button>
+            <button type="button" class="code-tab" data-tab="buttons">Botões (Magnético / Líquido / Reflexo)</button>
+            <button type="button" class="code-tab" data-tab="whatsapp">WhatsApp (Pílula + Widget)</button>
+            <button type="button" class="code-tab" data-tab="bento">Card Bento</button>
+            <button type="button" class="code-tab" data-tab="comparator">Comparador Tudo-em-Um</button>
+            <button type="button" class="code-tab" data-tab="bonus">Cards de Bônus</button>
+            <button type="button" class="code-tab" data-tab="testimonials">Depoimentos</button>
+            <button type="button" class="code-tab" data-tab="faq">Acordeão FAQ</button>
+            <button type="button" class="code-tab" data-tab="scratch">Raspadinha</button>
+            <button type="button" class="code-tab" data-tab="voucher">Voucher VIP 3D</button>
+            <button type="button" class="code-tab" data-tab="footer">Footer Split</button>
+          </div>
+
+          <button type="button" class="copy-btn" id="copyCodeBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span id="copyLabel">Copiar código</span>
+          </button>
+        </div>
+
+        <div class="code-box">
+          <pre id="snippetOutput"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. FOOTER SPLIT COM PRÉ-CTA DE CONVERSÃO -->
+    <footer class="ft-split">
+      <div class="ft-split-cta">
+        <div>
+          <h3>Pronto para elevar a conversão do seu projeto?</h3>
+          <p>Implante blocos modulares com contraste calibrado e código limpo.</p>
+        </div>
+        <button type="button" class="ft-cta-btn" id="footerCtaBtn">Começar agora →</button>
+      </div>
+      <div class="ft-split-body">
+        <div>
+          <strong class="ft-brand">Kinetica</strong>
+          <p class="ft-addr">Av. Paulista, 1420 · São Paulo, SP</p>
+        </div>
+        <div class="ft-cols">
+          <div>
+            <h4>Produto</h4>
+            <a href="#bento">Recursos</a>
+            <a href="#oferta">Planos</a>
+          </div>
+          <div>
+            <h4>Legal</h4>
+            <a href="#depoimentos">Privacidade</a>
+            <a href="#codigo">Termos</a>
+          </div>
+        </div>
+      </div>
+      <div class="ft-split-bottom">
+        <span>© 2026 Kinetica · Todos os direitos reservados.</span>
+        <span class="ft-status"><span class="ft-status-dot" aria-hidden="true"></span>Todos os sistemas operacionais</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- WIDGET FLUTUANTE EXPANSÍVEL (CONCIERGE BUBBLE) -->
+  <div class="wa-widget">
+    <div class="wa-panel" id="waPanel" hidden>
+      <div class="wa-panel-head">
+        <strong>Camila · Especialista</strong>
+        <button type="button" id="waClose" aria-label="Fechar atendimento">✕</button>
+      </div>
+      <p>Olá! Escolha um assunto para iniciar no WhatsApp:</p>
+      <a data-wa-msg="Quero%20ver%20planos" href="https://wa.me/5511999998888?text=Quero%20ver%20planos" target="_blank" rel="noopener">Ver planos disponíveis</a>
+      <a data-wa-msg="Falar%20com%20vendas" href="https://wa.me/5511999998888?text=Falar%20com%20vendas" target="_blank" rel="noopener">Falar com vendas agora</a>
+    </div>
+    <button type="button" class="wa-fab" id="waFab" aria-label="Abrir WhatsApp">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path fill="#25D366" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm5.79 14.07c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.14.11-1.84-.11-.42-.14-.97-.32-1.66-.62-2.92-1.26-4.83-4.21-4.98-4.4-.15-.2-1.19-1.58-1.19-3.02 0-1.44.75-2.15 1.02-2.44.27-.29.59-.36.79-.36.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.83 2.02.9 2.17.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.36 1.46.3.15.47.12.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.73.81 2.02.96.3.15.5.22.57.34.07.12.07.7-.17 1.38Z"/>
+      </svg>
+    </button>
+  </div>
+
+  <script>
+    /* ========================================================================
+       1. RASPADINHA ACETINADA DIGITAL (Canvas + Touch + Auto-Reveal)
+       ======================================================================== */
+    function initScratchCard() {
+      const c = document.getElementById('scratchCanvas');
+      const stage = document.getElementById('scratchStage');
+      const progressLabel = document.getElementById('scratchProgressLabel');
+      const ctx = c?.getContext('2d', { willReadFrequently: true });
+      if (!c || !ctx) return;
+
+      let revealed = false;
+      let strokeCount = 0;
+
+      // Restaura estado inicial caso tenha sido resetado
+      c.style.opacity = '1';
+      c.style.pointerEvents = 'auto';
+      stage?.classList.remove('is-revealed');
+      if (progressLabel) {
+        progressLabel.textContent = '0% raspado';
+        progressLabel.classList.remove('done');
+      }
+
+      // Base metálica acetinada com brilho diagonal
+      ctx.globalCompositeOperation = 'source-over';
+      const grad = ctx.createLinearGradient(0, 0, c.width, c.height);
+      grad.addColorStop(0, '#1f1f25');
+      grad.addColorStop(0.28, '#2d2d36');
+      grad.addColorStop(0.5, '#3b3b46');
+      grad.addColorStop(0.72, '#2a2a32');
+      grad.addColorStop(1, '#1c1c21');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      // Micro-textura escovada acetinada
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+      ctx.lineWidth = 1;
+      for (let i = -c.height; i < c.width + c.height; i += 8) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i - c.height * 0.45, c.height);
+        ctx.stroke();
+      }
+
+      // Moldura interna sutil
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(14, 14, c.width - 28, c.height - 28);
+
+      // Tipografia nítida em alta resolução
+      ctx.fillStyle = '#f4f4f5';
+      ctx.font = '600 24px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Raspe aqui para revelar seu bônus', c.width / 2, c.height / 2 - 14);
+
+      ctx.fillStyle = '#a1a1aa';
+      ctx.font = '500 17px Inter, sans-serif';
+      ctx.fillText('Deslize com o mouse ou o dedo', c.width / 2, c.height / 2 + 20);
+
+      const evaluateProgress = () => {
+        if (revealed) return;
+        const imgData = ctx.getImageData(0, 0, c.width, c.height).data;
+        let transparentPixels = 0;
+        let sampled = 0;
+        for (let i = 3; i < imgData.length; i += 32) {
+          sampled++;
+          if (imgData[i] < 128) transparentPixels++;
+        }
+        const pct = Math.min(100, Math.round((transparentPixels / sampled) * 100));
+        if (progressLabel) {
+          progressLabel.textContent = `${pct}% raspado`;
+        }
+        if (pct >= 50) {
+          revealed = true;
+          c.style.opacity = '0';
+          c.style.pointerEvents = 'none';
+          stage?.classList.add('is-revealed');
+          if (progressLabel) {
+            progressLabel.textContent = '100% · Revelado!';
+            progressLabel.classList.add('done');
+          }
+        }
+      };
+
+      if (!c.dataset.bound) {
+        c.dataset.bound = 'true';
+        let down = false;
+        let lastPos = null;
+
+        const getCoords = (e) => {
+          const r = c.getBoundingClientRect();
+          return {
+            x: ((e.clientX - r.left) / r.width) * c.width,
+            y: ((e.clientY - r.top) / r.height) * c.height
+          };
+        };
+
+        const scratchTo = (pos) => {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = 54;
+          ctx.beginPath();
+          if (lastPos) {
+            ctx.moveTo(lastPos.x, lastPos.y);
+            ctx.lineTo(pos.x, pos.y);
+          } else {
+            ctx.arc(pos.x, pos.y, 27, 0, Math.PI * 2);
+          }
+          ctx.stroke();
+          lastPos = pos;
+
+          strokeCount++;
+          if (strokeCount % 6 === 0) {
+            evaluateProgress();
+          }
+        };
+
+        c.addEventListener('pointerdown', (e) => {
+          down = true;
+          lastPos = null;
+          c.setPointerCapture(e.pointerId);
+          scratchTo(getCoords(e));
+        });
+        c.addEventListener('pointermove', (e) => {
+          if (down) scratchTo(getCoords(e));
+        });
+        ['pointerup', 'pointercancel'].forEach((ev) => {
+          c.addEventListener(ev, () => {
+            if (down) {
+              down = false;
+              lastPos = null;
+              evaluateProgress();
+            }
+          });
+        });
+      }
+    }
+    initScratchCard();
+    document.getElementById('resetScratchBtn')?.addEventListener('click', initScratchCard);
+
+    // Copiar cupom revelado na raspadinha
+    document.getElementById('copyCouponBtn')?.addEventListener('click', function () {
+      const temp = document.createElement('textarea');
+      temp.value = 'VIP30';
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        const label = this.querySelector('span');
+        if (label) {
+          label.textContent = 'Cupom VIP30 copiado!';
+          setTimeout(() => {
+            label.textContent = 'Cupom: VIP30';
+          }, 1800);
+        }
+      } finally {
+        document.body.removeChild(temp);
+      }
+    });
+
+    /* ========================================================================
+       2. ESTADO DO CUSTOMIZADOR & GERADOR DE CÓDIGO POR COMPONENTE
+       ======================================================================== */
+    const state = {
+      viewportMode: 'auto',
+      glintHex: '#ffffff',
+      glintRgb: '255, 255, 255',
+      bgHex: '#141417',
+      bgRgb: '20, 20, 23',
+      speed: '3.6',
+      thickness: '1.5',
+      intensity: '0.85',
+      dockPill: true,
+      showDockLabels: false,
+      headlineTitle: 'Interfaces escuras com reflexo de precisão',
+      headlineCta: 'Explorar plataforma',
+      waPhone: '5511999998888',
+      voucherCode: 'STUDIO30',
+      activeTab: 'nav-dock'
+    };
+
+    const root = document.documentElement;
+    const navbar = document.getElementById('navbar');
+    const dockNavbar = document.getElementById('dockNavbar');
+    const snippetOutput = document.getElementById('snippetOutput');
+    const activeModeLabel = document.getElementById('activeModeLabel');
+
+    function hexToRgbString(hex) {
+      const clean = (hex || '#ffffff').replace('#', '');
+      const full = clean.length === 3
+        ? clean.split('').map((ch) => ch + ch).join('')
+        : clean.padEnd(6, '0');
+      const num = parseInt(full, 16);
+      const r = (num >> 16) & 255;
+      const g = (num >> 8) & 255;
+      const b = num & 255;
+      return `${r}, ${g}, ${b}`;
+    }
+
+    function applyCustomizations() {
+      root.style.setProperty('--glint-color-rgb', state.glintRgb);
+      root.style.setProperty('--comp-bg', state.bgHex);
+      root.style.setProperty('--comp-bg-rgb', state.bgRgb);
+      root.style.setProperty('--glint-duration', `${state.speed}s`);
+      root.style.setProperty('--border-thickness', `${state.thickness}px`);
+      root.style.setProperty('--glint-intensity', state.intensity);
+      root.style.setProperty('--dock-radius', state.dockPill ? '999px' : '18px');
+
+      dockNavbar?.classList.toggle('show-labels', state.showDockLabels);
+
+      const previewTitle = document.getElementById('previewHeadlineTitle');
+      const previewCta = document.getElementById('previewHeadlineCtaText');
+      if (previewTitle) previewTitle.textContent = state.headlineTitle || 'Interfaces escuras com reflexo de precisão';
+      if (previewCta) previewCta.textContent = state.headlineCta || 'Explorar plataforma';
+
+      const cleanPhone = (state.waPhone || '5511999998888').replace(/\D/g, '') || '5511999998888';
+      document.querySelectorAll('[data-wa-msg]').forEach((link) => {
+        const msg = link.getAttribute('data-wa-msg') || '';
+        link.setAttribute('href', `https://wa.me/${cleanPhone}?text=${msg}`);
+      });
+
+      const voucherCodeEl = document.getElementById('ilVoucherCode');
+      if (voucherCodeEl && !voucherCodeEl.dataset.copied) {
+        voucherCodeEl.textContent = (state.voucherCode || 'STUDIO30').toUpperCase();
+      }
+
+      const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      setTxt('glintColorVal', state.glintHex.toUpperCase());
+      setTxt('bgColorVal', state.bgHex.toUpperCase());
+      setTxt('speedVal', `${state.speed}s`);
+      setTxt('thicknessVal', `${state.thickness}px`);
+      setTxt('intensityVal', state.intensity);
+      setTxt('dockRadiusVal', state.dockPill ? 'Pílula (999px)' : 'Arredondado (18px)');
+      setTxt('toggleDockLabelsBtn', `Rótulos no Dock: ${state.showDockLabels ? 'Sim' : 'Não'}`);
+
+      renderGeneratedCode();
+    }
+
+    function renderGeneratedCode() {
+      const dockRadius = state.dockPill ? '999px' : '18px';
+      const cleanPhone = (state.waPhone || '5511999998888').replace(/\D/g, '') || '5511999998888';
+      const upperVoucher = (state.voucherCode || 'STUDIO30').toUpperCase();
+
+      const snippets = {
+        'nav-dock': `<!-- Navbar Retrátil (Computador) + Dock Inferior (Celular) -->
+<header class="navbar-reflexo" id="navbar">
+  <a href="#topo" class="nav-brand">SuaMarca</a>
+  <nav class="nav-links">
+    <a href="#bento" data-nav="bento">Componentes</a>
+    <a href="#oferta" data-nav="oferta">Oferta</a>
+    <a href="#depoimentos" data-nav="depoimentos">Provas</a>
+  </nav>
+  <button class="nav-cta" type="button">Começar</button>
+</header>
+
+<div class="mobile-dock-wrapper">
+  <nav class="dock-navbar${state.showDockLabels ? ' show-labels' : ''}" id="dockNavbar">
+    <a href="#topo" class="dock-item active" data-section="topo" aria-label="Início">Início</a>
+    <a href="#bento" class="dock-item" data-section="bento" aria-label="Bento">Bento</a>
+    <a href="#oferta" class="dock-item" data-section="oferta" aria-label="Oferta">Oferta</a>
+    <a href="#depoimentos" class="dock-item" data-section="depoimentos" aria-label="Provas">Provas</a>
+    <span class="dock-divider" aria-hidden="true"></span>
+    <a href="#codigo" class="dock-item" data-section="codigo" aria-label="Código">Código</a>
+  </nav>
+</div>
+
+<style>
+@property --angulo-reflexo { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@keyframes girar-reflexo { to { --angulo-reflexo: 360deg; } }
+
+.navbar-reflexo {
+  position: sticky; top: 16px; z-index: 50;
+  width: calc(100% - 32px); max-width: 980px; margin: 16px auto 0;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 22px; border-radius: 18px;
+  background: rgba(${state.bgRgb}, 0.86); backdrop-filter: blur(16px); isolation: isolate;
+  transition: max-width 0.42s cubic-bezier(0.22, 1, 0.36, 1), padding 0.42s ease, border-radius 0.42s ease;
+}
+.navbar-reflexo::before,
+.dock-navbar::before {
+  content: ""; position: absolute; inset: -${state.thickness}px; border-radius: inherit; padding: ${state.thickness}px;
+  background: conic-gradient(from var(--angulo-reflexo), rgba(${state.glintRgb}, 0.08) 0%, rgba(${state.glintRgb}, 0.08) 76%, rgba(${state.glintRgb}, ${state.intensity}) 88%, rgba(${state.glintRgb}, 0.08) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+  animation: girar-reflexo ${state.speed}s linear infinite;
+}
+.navbar-reflexo.is-scrolled { max-width: 580px; padding: 8px 12px 8px 20px; border-radius: 999px; }
+
+.mobile-dock-wrapper {
+  position: fixed; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  left: 50%; transform: translateX(-50%); z-index: 60; display: none;
+}
+.dock-navbar {
+  position: relative; display: inline-flex; align-items: center; gap: 4px;
+  padding: 7px 10px; border-radius: ${dockRadius};
+  background: rgba(${state.bgRgb}, 0.92); backdrop-filter: blur(18px); isolation: isolate;
+}
+.dock-item {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  min-width: 44px; height: 44px; padding: 0 11px; border-radius: 14px;
+  color: #a1a1aa; text-decoration: none; font-size: 11.5px; font-weight: 500;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+.dock-item.active { color: #f4f4f5; background: rgba(255, 255, 255, 0.11); }
+.dock-item.active::after {
+  content: ""; position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%);
+  width: 5px; height: 5px; border-radius: 50%;
+  background: rgb(${state.glintRgb}); box-shadow: 0 0 8px rgba(${state.glintRgb}, 0.85);
+}
+.dock-divider { width: 1px; height: 22px; background: rgba(255, 255, 255, 0.08); margin: 0 3px; }
+@media (max-width: 768px) {
+  .navbar-reflexo { display: none; }
+  .mobile-dock-wrapper { display: flex; }
+}
+</style>
+
+<script>
+const dockItems = document.querySelectorAll('.dock-item[data-section]');
+const trackedSections = Array.from(dockItems)
+  .map((item) => document.getElementById(item.dataset.section))
+  .filter(Boolean);
+
+function syncDockActive() {
+  document.getElementById('navbar')?.classList.toggle('is-scrolled', window.scrollY > 40);
+  if (!trackedSections.length) return;
+  let currentId = trackedSections[0].id;
+  const triggerY = Math.min(260, window.innerHeight * 0.35);
+
+  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) {
+    currentId = trackedSections[trackedSections.length - 1].id;
+  } else if (window.scrollY > 24) {
+    for (const sec of trackedSections) {
+      if (sec.getBoundingClientRect().top <= triggerY) currentId = sec.id;
+    }
+  }
+  dockItems.forEach((item) => item.classList.toggle('active', item.dataset.section === currentId));
+}
+
+window.addEventListener('scroll', syncDockActive, { passive: true });
+window.addEventListener('resize', syncDockActive, { passive: true });
+syncDockActive();
+<\/script>`,
+
+        headline: `<!-- Headline (Hero) com Degradê Sutil + Botão Reflexo -->
+<section class="hero-headline">
+  <h1 class="hero-title">${state.headlineTitle}</h1>
+  <p class="headline-subtitle">Interfaces escuras com acabamento fosco granulado e bordas especulares.</p>
+  <a href="#comecar" class="btn-reflexo">
+    <span>${state.headlineCta}</span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+    </svg>
+  </a>
+</section>
+
+<style>
+@property --angulo-reflexo { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@keyframes girar-reflexo { to { --angulo-reflexo: 360deg; } }
+.hero-headline { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 48px 16px; }
+.hero-title {
+  font-size: clamp(30px, 5.2vw, 52px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.12; max-width: 780px;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f4f5 52%, #a1a1aa 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.headline-subtitle { font-size: 15.5px; color: #a1a1aa; max-width: 600px; }
+.btn-reflexo {
+  position: relative; display: inline-flex; align-items: center; gap: 10px; padding: 13px 26px;
+  border-radius: 12px; background: ${state.bgHex}; color: #f4f4f5; text-decoration: none; font-weight: 500; isolation: isolate;
+}
+.btn-reflexo::before {
+  content: ""; position: absolute; inset: -${state.thickness}px; border-radius: inherit; padding: ${state.thickness}px;
+  background: conic-gradient(from var(--angulo-reflexo), rgba(${state.glintRgb}, 0.08) 0%, rgba(${state.glintRgb}, 0.08) 76%, rgba(${state.glintRgb}, ${state.intensity}) 88%, rgba(${state.glintRgb}, 0.08) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+  animation: girar-reflexo ${state.speed}s linear infinite;
+}
+</style>`,
+
+        marquee: `<!-- Faixa Rolante Infinita (Marquee) -->
+<div class="banner-marquee">
+  <div class="banner-marquee-track">
+    <div class="banner-marquee-group">
+      <span class="marquee-item"><span class="marquee-dot"></span>Borda Especular com Mask Composite</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Navbar Retrátil no Computador</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Dock Flutuante Exclusivo no Celular</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Textura Fosca Granulada</span>
+    </div>
+    <div class="banner-marquee-group" aria-hidden="true">
+      <span class="marquee-item"><span class="marquee-dot"></span>Borda Especular com Mask Composite</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Navbar Retrátil no Computador</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Dock Flutuante Exclusivo no Celular</span>
+      <span class="marquee-item"><span class="marquee-dot"></span>Textura Fosca Granulada</span>
+    </div>
+  </div>
+</div>
+
+<style>
+.banner-marquee {
+  overflow: hidden; padding: 13px 0; border-radius: 14px;
+  background: ${state.bgHex}; border: 1px solid rgba(255, 255, 255, 0.08);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.banner-marquee-track { display: flex; width: max-content; animation: marquee-scroll 26s linear infinite; }
+.banner-marquee:hover .banner-marquee-track { animation-play-state: paused; }
+.banner-marquee-group { display: flex; align-items: center; gap: 28px; padding-right: 28px; }
+.marquee-item { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; color: #a1a1aa; white-space: nowrap; }
+.marquee-dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(${state.glintRgb}, 0.6); }
+@keyframes marquee-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+</style>`,
+
+        buttons: `<!-- Botão Reflexo + Pílula Magnética + Preenchimento Líquido -->
+<button class="btn-reflexo" type="button"><span>Explorar plataforma</span></button>
+<button class="btn-magnetic" type="button"><span>Atração Magnética</span></button>
+<button class="btn-liquid" type="button"><span>Explorar coleção</span></button>
+
+<style>
+@property --angulo-reflexo { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@keyframes girar-reflexo { to { --angulo-reflexo: 360deg; } }
+
+.btn-reflexo {
+  position: relative; padding: 13px 26px; border-radius: 12px; border: none;
+  background: ${state.bgHex}; color: #f4f4f5; font-weight: 500; cursor: pointer; isolation: isolate;
+}
+.btn-reflexo::before {
+  content: ""; position: absolute; inset: -${state.thickness}px; border-radius: inherit; padding: ${state.thickness}px;
+  background: conic-gradient(from var(--angulo-reflexo), rgba(${state.glintRgb}, 0.08) 0%, rgba(${state.glintRgb}, 0.08) 76%, rgba(${state.glintRgb}, ${state.intensity}) 88%, rgba(${state.glintRgb}, 0.08) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+  animation: girar-reflexo ${state.speed}s linear infinite;
+}
+
+.btn-magnetic {
+  padding: 13px 26px; border-radius: 12px; background: #16161b; color: #f4f4f5;
+  border: 1px solid rgba(255,255,255,0.08); cursor: pointer;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-liquid {
+  position: relative; padding: 13px 26px; border-radius: 999px; background: transparent;
+  color: #f4f4f5; border: 1px solid rgba(255,255,255,0.16); cursor: pointer; overflow: hidden; isolation: isolate;
+}
+.btn-liquid::before {
+  content: ""; position: absolute; left: 50%; top: 105%; width: 165%; aspect-ratio: 1; border-radius: 50%;
+  background: #f4f4f5; transform: translateX(-50%); transition: top 0.45s cubic-bezier(0.22, 1, 0.36, 1); z-index: 0;
+}
+.btn-liquid span { position: relative; z-index: 1; transition: color 0.3s ease; }
+.btn-liquid:hover::before { top: -45%; }
+.btn-liquid:hover span { color: #09090b; }
+</style>
+
+<script>
+document.querySelectorAll('.btn-magnetic').forEach((btn) => {
+  btn.addEventListener('pointermove', (e) => {
+    const r = btn.getBoundingClientRect();
+    const x = (e.clientX - r.left - r.width / 2) * 0.26;
+    const y = (e.clientY - r.top - r.height / 2) * 0.26;
+    btn.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
+  });
+  btn.addEventListener('pointerleave', () => { btn.style.transform = ''; });
+});
+<\/script>`,
+
+        whatsapp: `<!-- Pílula Fosca com Reflexo Esmeralda + Widget Flutuante -->
+<a class="wa-specular-pill" href="https://wa.me/${cleanPhone}?text=Ol%C3%A1%21%20Quero%20falar%20no%20WhatsApp." target="_blank" rel="noopener">
+  <span>Falar no WhatsApp</span>
+</a>
+
+<div class="wa-widget">
+  <div class="wa-panel" id="waPanel" hidden>
+    <div class="wa-panel-head"><strong>Camila · Especialista</strong><button type="button" id="waClose">✕</button></div>
+    <p>Olá! Escolha um assunto para iniciar no WhatsApp:</p>
+    <a href="https://wa.me/${cleanPhone}?text=Quero%20ver%20planos" target="_blank" rel="noopener">Ver planos disponíveis</a>
+    <a href="https://wa.me/${cleanPhone}?text=Falar%20com%20vendas" target="_blank" rel="noopener">Falar com vendas agora</a>
+  </div>
+  <button type="button" class="wa-fab" id="waFab" aria-label="Abrir WhatsApp">WA</button>
+</div>
+
+<style>
+@property --angulo-reflexo { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@keyframes girar-reflexo { to { --angulo-reflexo: 360deg; } }
+.wa-specular-pill {
+  position: relative; display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px;
+  border-radius: 12px; background: ${state.bgHex}; color: #f4f4f5; font-weight: 600; text-decoration: none; isolation: isolate;
+}
+.wa-specular-pill::before {
+  content: ""; position: absolute; inset: -${state.thickness}px; border-radius: inherit; padding: ${state.thickness}px;
+  background: conic-gradient(from var(--angulo-reflexo), rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.08) 70%, rgba(37,211,102,0.92) 86%, rgba(255,255,255,0.08) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+  animation: girar-reflexo ${state.speed}s linear infinite;
+}
+.wa-widget { position: fixed; right: 20px; bottom: 20px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; z-index: 60; }
+.wa-panel { width: 280px; padding: 14px; border-radius: 18px; background: ${state.bgHex}; border: 1px solid rgba(255,255,255,0.16); color: #f4f4f5; display: flex; flex-direction: column; gap: 8px; }
+.wa-panel[hidden] { display: none; }
+.wa-fab { width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid rgba(37,211,102,0.7); background: ${state.bgHex}; color: #25D366; cursor: pointer; }
+</style>
+
+<script>
+const p = document.getElementById('waPanel');
+document.getElementById('waFab')?.addEventListener('click', () => { if (p) p.hidden = !p.hidden; });
+document.getElementById('waClose')?.addEventListener('click', () => { if (p) p.hidden = true; });
+<\/script>`,
+
+        bento: `<!-- Card Bento com Reflexo na Borda -->
+<div class="bento-grid">
+  <article class="bento-card has-reflexo">
+    <h3>Borda Especular com Mask Composite</h3>
+    <p>O reflexo gira continuamente ao redor da borda sem interferir no fundo interno.</p>
+  </article>
+</div>
+
+<style>
+@property --angulo-reflexo { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@keyframes girar-reflexo { to { --angulo-reflexo: 360deg; } }
+.bento-card {
+  position: relative; padding: 24px; border-radius: 18px;
+  background: ${state.bgHex}; color: #f4f4f5; isolation: isolate;
+}
+.bento-card.has-reflexo::before {
+  content: ""; position: absolute; inset: -${state.thickness}px; border-radius: inherit; padding: ${state.thickness}px;
+  background: conic-gradient(from var(--angulo-reflexo), rgba(${state.glintRgb}, 0.08) 0%, rgba(${state.glintRgb}, 0.08) 74%, rgba(${state.glintRgb}, ${state.intensity}) 88%, rgba(${state.glintRgb}, 0.08) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+  animation: girar-reflexo ${state.speed}s linear infinite;
+}
+</style>`,
+
+        comparator: `<!-- Comparador Ferramentas Separadas vs. Tudo-em-Um -->
+<section class="vs-allinone-grid">
+  <div class="vs-sep">
+    <small>Ferramentas avulsas</small>
+    <ul>
+      <li><span>UI System</span><span>R$ 95</span></li>
+      <li><span>Hospedagem</span><span>R$ 79</span></li>
+      <li><span>Analytics</span><span>R$ 65</span></li>
+      <li><span>Auth &amp; API</span><span>R$ 89</span></li>
+    </ul>
+    <div class="vs-old"><span>Total</span><strong>R$ 328/mês</strong></div>
+  </div>
+  <div class="vs-uni">
+    <div class="vs-head"><strong>Tudo-em-Um</strong><span>-76%</span></div>
+    <div class="vs-price"><strong>R$ 79</strong><small>/mês</small></div>
+    <p>Tudo unificado em uma única assinatura limpa.</p>
+    <button type="button">Unificar agora</button>
+  </div>
+</section>
+
+<style>
+@property --angulo-reflexo { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@keyframes girar-reflexo { to { --angulo-reflexo: 360deg; } }
+.vs-allinone-grid { max-width: 460px; display: grid; grid-template-columns: 1fr 1.15fr; gap: 10px; color: #f4f4f5; }
+.vs-sep { padding: 14px; border-radius: 16px; background: #16161b; border: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 10px; }
+.vs-uni { position: relative; padding: 16px; border-radius: 16px; background: ${state.bgHex}; isolation: isolate; display: flex; flex-direction: column; gap: 10px; }
+.vs-uni::before {
+  content: ""; position: absolute; inset: -${state.thickness}px; border-radius: inherit; padding: ${state.thickness}px;
+  background: conic-gradient(from var(--angulo-reflexo), rgba(${state.glintRgb}, 0.08) 0%, rgba(${state.glintRgb}, 0.08) 74%, rgba(${state.glintRgb}, ${state.intensity}) 88%, rgba(${state.glintRgb}, 0.08) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+  animation: girar-reflexo ${state.speed}s linear infinite;
+}
+</style>`,
+
+        bonus: `<!-- Card de Bônus Empilhado com Reflexo -->
+<article class="bonus-stack-card">
+  <div class="bs-top">
+    <span>Bônus #01 · Grátis hoje</span>
+    <span><s>De R$ 147</s> <strong>R$ 0,00 incluso</strong></span>
+  </div>
+  <div class="bs-body">
+    <div>
+      <h4>Kit de Componentes Figma + Tokens</h4>
+      <p>Arquivo estruturado com variáveis de tema escuro e claro pronto para prototipação.</p>
+    </div>
+  </div>
+  <div class="bs-foot"><span>Incluído automaticamente</span><span>✓</span></div>
+</article>
+
+<style>
+@property --angulo-reflexo { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@keyframes girar-reflexo { to { --angulo-reflexo: 360deg; } }
+.bonus-stack-card {
+  position: relative; max-width: 440px; padding: 16px; border-radius: 16px;
+  background: ${state.bgHex}; color: #f4f4f5; display: flex; flex-direction: column; gap: 12px; isolation: isolate;
+}
+.bonus-stack-card::before {
+  content: ""; position: absolute; inset: -${state.thickness}px; border-radius: inherit; padding: ${state.thickness}px;
+  background: conic-gradient(from var(--angulo-reflexo), rgba(${state.glintRgb}, 0.08) 0%, rgba(${state.glintRgb}, 0.08) 74%, rgba(${state.glintRgb}, ${state.intensity}) 88%, rgba(${state.glintRgb}, 0.08) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+  animation: girar-reflexo 6s linear infinite;
+}
+</style>`,
+
+        testimonials: `<!-- Card de Depoimento com Reflexo na Borda -->
+<article class="testi-reflexo-card">
+  <p class="testi-text">“A consistência visual do nosso produto deu um salto imediato. Cada card e botão transmite cuidado real de engenharia.”</p>
+  <footer class="testi-author">
+    <span class="testi-avatar">AL</span>
+    <div><strong>Amanda Lacerda</strong><span>Head de Design · Lumina Tech</span></div>
+  </footer>
+</article>
+
+<style>
+@property --angulo-reflexo { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@keyframes girar-reflexo { to { --angulo-reflexo: 360deg; } }
+.testi-reflexo-card {
+  position: relative; max-width: 440px; padding: 22px; border-radius: 18px;
+  background: ${state.bgHex}; color: #f4f4f5; display: flex; flex-direction: column; gap: 14px; isolation: isolate;
+}
+.testi-reflexo-card::before {
+  content: ""; position: absolute; inset: -${state.thickness}px; border-radius: inherit; padding: ${state.thickness}px;
+  background: conic-gradient(from var(--angulo-reflexo), rgba(${state.glintRgb}, 0.08) 0%, rgba(${state.glintRgb}, 0.08) 74%, rgba(${state.glintRgb}, ${state.intensity}) 88%, rgba(${state.glintRgb}, 0.08) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+  animation: girar-reflexo 4.2s linear infinite;
+}
+</style>`,
+
+        faq: `<!-- Acordeão Fosco com Reflexo na Borda Ativa -->
+<section class="faq-reflexo-list" id="faqReflexo">
+  <div class="faq-reflexo-item is-open">
+    <button type="button" class="faq-trigger" aria-expanded="true">
+      <span>Posso usar os componentes em projetos comerciais?</span>
+      <span class="faq-plus">+</span>
+    </button>
+    <div class="faq-collapse"><div class="faq-inner"><p>Sim. A licença cobre projetos ilimitados sem royalties.</p></div></div>
+  </div>
+</section>
+
+<style>
+@property --angulo-reflexo { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@keyframes girar-reflexo { to { --angulo-reflexo: 360deg; } }
+.faq-reflexo-item { position: relative; border-radius: 14px; background: ${state.bgHex}; border: 1px solid rgba(255,255,255,0.08); isolation: isolate; }
+.faq-reflexo-item.is-open::before {
+  content: ""; position: absolute; inset: -${state.thickness}px; border-radius: inherit; padding: ${state.thickness}px;
+  background: conic-gradient(from var(--angulo-reflexo), rgba(${state.glintRgb}, 0.08) 0%, rgba(${state.glintRgb}, 0.08) 74%, rgba(${state.glintRgb}, ${state.intensity}) 88%, rgba(${state.glintRgb}, 0.08) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+  animation: girar-reflexo 4.2s linear infinite;
+}
+</style>`,
+
+        scratch: `<!-- Raspadinha Acetinada Digital (Canvas + Touch) -->
+<section class="scratch-stage">
+  <div class="scratch-prize">
+    <small>Prêmio desbloqueado</small>
+    <strong>+30 dias grátis · Pack VIP</strong>
+  </div>
+  <canvas id="scratchCanvas" width="720" height="304"></canvas>
+</section>
+
+<style>
+.scratch-stage { position: relative; max-width: 420px; height: 152px; border-radius: 16px; overflow: hidden; background: ${state.bgHex}; border: 1px solid rgba(255,255,255,0.16); color: #f4f4f5; }
+.scratch-prize { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 4px; }
+#scratchCanvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+</style>
+
+<script>
+(() => {
+  const c = document.getElementById('scratchCanvas');
+  const ctx = c?.getContext('2d');
+  if (!c || !ctx) return;
+  ctx.fillStyle = '#2d2d36';
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillStyle = '#f4f4f5';
+  ctx.font = '600 22px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Arraste ou deslize para raspar', c.width / 2, c.height / 2);
+  let down = false;
+  const erase = (e) => {
+    const r = c.getBoundingClientRect();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath();
+    ctx.arc(((e.clientX - r.left) / r.width) * c.width, ((e.clientY - r.top) / r.height) * c.height, 26, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  c.addEventListener('pointerdown', (e) => { down = true; c.setPointerCapture(e.pointerId); erase(e); });
+  c.addEventListener('pointermove', (e) => { if (down) erase(e); });
+  ['pointerup', 'pointercancel'].forEach((ev) => c.addEventListener(ev, () => { down = false; }));
+})();
+<\/script>`,
+
+        voucher: `<!-- Ilustração Dinâmica: Voucher VIP Ouro 3D -->
+<div class="il-canvas il-3d-scene" data-tilt="17">
+  <div class="il-3d-float">
+    <div class="il-3d-tilt">
+      <div class="il-voucher" id="ilVoucher">
+        <div class="il-gold-sheen"></div>
+        <div class="il-3d-glare"></div>
+        <div class="il-v-main">
+          <span>VOUCHER EXCLUSIVO</span>
+          <strong>30% OFF</strong>
+          <code id="ilVoucherCode">${upperVoucher}</code>
+        </div>
+        <div class="il-v-perf"></div>
+        <div class="il-v-stub"><span>VIP</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.il-canvas { padding: 30px; border-radius: 16px; background: ${state.bgHex}; background-image: radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px); background-size: 16px 16px; display: grid; place-items: center; perspective: 1000px; overflow: hidden; }
+.il-3d-float { transform-style: preserve-3d; animation: ilFloat3D 5.8s ease-in-out infinite; }
+.il-3d-scene.is-interacting .il-3d-float { animation-play-state: paused; }
+.il-3d-tilt { transform-style: preserve-3d; transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+.il-voucher { position: relative; width: 266px; height: 124px; border-radius: 18px; background: linear-gradient(135deg, #f8e5b4 0%, #d8b163 26%, #b38634 52%, #ead08d 76%, #9e7326 100%); border: 1.5px solid #fff3cf; box-shadow: inset 0 1.5px 1px rgba(255,249,224,0.85), 0 20px 38px rgba(0,0,0,0.45); color: #171003; display: grid; grid-template-columns: 1fr 1px 66px; cursor: pointer; overflow: hidden; }
+.il-gold-sheen { position: absolute; top: -20%; bottom: -20%; left: 0; width: 68px; background: linear-gradient(90deg, transparent, rgba(255,252,240,0.68), transparent); transform: translate3d(-110px,0,0) skewX(-24deg); animation: ilGoldSweep 3.8s cubic-bezier(0.25, 1, 0.5, 1) infinite; pointer-events: none; }
+.il-3d-glare { position: absolute; inset: 0; background: radial-gradient(220px circle at var(--gx, 50%) var(--gy, 35%), rgba(255,250,230,0.34), transparent 68%); pointer-events: none; }
+.il-v-main { position: relative; z-index: 2; padding: 15px 18px; display: flex; flex-direction: column; justify-content: space-between; }
+.il-v-main span { font-size: 9.5px; letter-spacing: 0.14em; color: rgba(34,22,4,0.74); font-weight: 800; }
+.il-v-main strong { font-size: 27px; letter-spacing: -0.04em; line-height: 1; font-weight: 800; }
+.il-v-main code { align-self: flex-start; padding: 3.5px 9px; border-radius: 6px; background: #1a1204; color: #f7e4b2; font-size: 10.5px; font-weight: 700; }
+.il-v-perf { margin: 11px 0; border-left: 1.5px dashed rgba(34,22,4,0.34); }
+.il-v-stub { display: grid; place-items: center; }
+.il-v-stub span { padding: 2px 7px; border-radius: 5px; background: #1a1204; color: #f4dc9e; font-size: 9.5px; font-weight: 800; letter-spacing: 0.14em; }
+@keyframes ilGoldSweep { 0% { transform: translate3d(-120px,0,0) skewX(-24deg); } 55%, 100% { transform: translate3d(340px,0,0) skewX(-24deg); } }
+@keyframes ilFloat3D { 0%, 100% { transform: translate3d(0, -4px, 0) rotateX(3.5deg) rotateY(-4.5deg); } 50% { transform: translate3d(0, 5px, 6px) rotateX(-3deg) rotateY(4.5deg); } }
+</style>
+
+<script>
+document.querySelectorAll('.il-3d-scene').forEach((scene) => {
+  const max = Number(scene.dataset.tilt || 17);
+  const tilt = scene.querySelector('.il-3d-tilt');
+  scene.addEventListener('pointermove', (e) => {
+    scene.classList.add('is-interacting');
+    const r = scene.getBoundingClientRect();
+    const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+    const ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+    scene.style.setProperty('--gx', ((nx + 1) * 50) + '%');
+    scene.style.setProperty('--gy', ((ny + 1) * 50) + '%');
+    tilt.style.transform = 'rotateX(' + (-ny * max).toFixed(2) + 'deg) rotateY(' + (nx * max).toFixed(2) + 'deg) translateZ(12px)';
+  });
+  scene.addEventListener('pointerleave', () => {
+    scene.classList.remove('is-interacting');
+    tilt.style.transform = '';
+  });
+});
+document.getElementById('ilVoucher')?.addEventListener('click', () => {
+  const el = document.getElementById('ilVoucherCode');
+  const code = '${upperVoucher}';
+  const temp = document.createElement('textarea');
+  temp.value = code; temp.style.position = 'fixed'; temp.style.opacity = '0';
+  document.body.appendChild(temp); temp.select();
+  try { document.execCommand('copy'); } finally { document.body.removeChild(temp); }
+  el.textContent = '✓ COPIADO';
+  setTimeout(() => (el.textContent = code), 1800);
+});
+<\/script>`,
+
+        footer: `<!-- Footer Split com Pré-CTA de Conversão -->
+<footer class="ft-split">
+  <div class="ft-split-cta">
+    <div>
+      <h3>Pronto para elevar a conversão do seu projeto?</h3>
+      <p>Implante blocos modulares com contraste calibrado e código limpo.</p>
+    </div>
+    <button type="button" class="ft-cta-btn">Começar agora →</button>
+  </div>
+  <div class="ft-split-body">
+    <div>
+      <strong class="ft-brand">Kinetica</strong>
+      <p class="ft-addr">Av. Paulista, 1420 · São Paulo, SP</p>
+    </div>
+    <div class="ft-cols">
+      <div><h4>Produto</h4><a href="#recursos">Recursos</a><a href="#planos">Planos</a></div>
+      <div><h4>Legal</h4><a href="#privacidade">Privacidade</a><a href="#termos">Termos</a></div>
+    </div>
+  </div>
+  <div class="ft-split-bottom">
+    <span>© 2026 Kinetica · Todos os direitos reservados.</span>
+  </div>
+</footer>
+
+<style>
+@property --angulo-reflexo { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@keyframes girarReflexo { to { --angulo-reflexo: 360deg; } }
+.ft-split { border-radius: 16px; background: ${state.bgHex}; border: 1px solid rgba(255,255,255,0.08); overflow: hidden; }
+.ft-split-cta { padding: 22px 24px; background: #16161b; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.ft-split-cta h3 { margin: 0; font-size: 16px; color: #f4f4f5; }
+.ft-split-cta p { margin: 4px 0 0; font-size: 12.5px; color: #a1a1aa; }
+.ft-cta-btn { position: relative; padding: 10px 20px; border-radius: 999px; background: ${state.bgHex}; color: #f4f4f5; border: none; font-size: 13px; font-weight: 600; cursor: pointer; isolation: isolate; }
+.ft-cta-btn::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: ${state.thickness}px; background: conic-gradient(from var(--angulo-reflexo), rgba(${state.glintRgb}, 0.08) 0%, rgba(${state.glintRgb}, ${state.intensity}) 45%, rgba(${state.glintRgb}, 0.16) 80%, rgba(${state.glintRgb}, 0.08) 100%); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; animation: girarReflexo ${state.speed}s linear infinite; }
+.ft-split-body { padding: 20px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; }
+.ft-brand { color: #f4f4f5; } .ft-addr { margin: 6px 0 0; font-size: 12px; color: #a1a1aa; }
+.ft-cols { display: flex; gap: 32px; }
+.ft-cols h4 { margin: 0 0 8px; font-size: 12px; color: #a1a1aa; }
+.ft-cols a { display: block; padding: 3px 0; font-size: 13px; color: #f4f4f5; text-decoration: none; }
+.ft-split-bottom { padding: 13px 24px; border-top: 1px solid rgba(255,255,255,0.08); background: rgba(9,9,11,0.35); font-size: 12px; color: #a1a1aa; }
+</style>`
+      };
+
+      if (snippetOutput) {
+        snippetOutput.textContent = snippets[state.activeTab] || snippets['nav-dock'];
+      }
+    }
+
+    // Listeners dos controles
+    document.getElementById('glintColorInput')?.addEventListener('input', (e) => {
+      state.glintHex = e.target.value;
+      state.glintRgb = hexToRgbString(state.glintHex);
+      applyCustomizations();
+    });
+
+    document.getElementById('bgColorInput')?.addEventListener('input', (e) => {
+      state.bgHex = e.target.value;
+      state.bgRgb = hexToRgbString(state.bgHex);
+      applyCustomizations();
+    });
+
+    document.getElementById('speedRange')?.addEventListener('input', (e) => {
+      state.speed = e.target.value;
+      applyCustomizations();
+    });
+
+    document.getElementById('thicknessRange')?.addEventListener('input', (e) => {
+      state.thickness = e.target.value;
+      applyCustomizations();
+    });
+
+    document.getElementById('intensityRange')?.addEventListener('input', (e) => {
+      state.intensity = e.target.value;
+      applyCustomizations();
+    });
+
+    document.getElementById('toggleDockShapeBtn')?.addEventListener('click', (e) => {
+      state.dockPill = !state.dockPill;
+      e.target.classList.toggle('active', state.dockPill);
+      applyCustomizations();
+    });
+
+    document.getElementById('toggleDockLabelsBtn')?.addEventListener('click', () => {
+      state.showDockLabels = !state.showDockLabels;
+      applyCustomizations();
+    });
+
+    document.getElementById('headlineTitleInput')?.addEventListener('input', (e) => {
+      state.headlineTitle = e.target.value;
+      applyCustomizations();
+    });
+
+    document.getElementById('headlineCtaInput')?.addEventListener('input', (e) => {
+      state.headlineCta = e.target.value;
+      applyCustomizations();
+    });
+
+    document.getElementById('waPhoneInput')?.addEventListener('input', (e) => {
+      state.waPhone = e.target.value;
+      applyCustomizations();
+    });
+
+    document.getElementById('voucherCodeInput')?.addEventListener('input', (e) => {
+      state.voucherCode = e.target.value;
+      applyCustomizations();
+    });
+
+    document.getElementById('resetBtn')?.addEventListener('click', () => {
+      state.glintHex = '#ffffff';
+      state.glintRgb = '255, 255, 255';
+      state.bgHex = '#141417';
+      state.bgRgb = '20, 20, 23';
+      state.speed = '3.6';
+      state.thickness = '1.5';
+      state.intensity = '0.85';
+      state.dockPill = true;
+      state.showDockLabels = false;
+      state.headlineTitle = 'Interfaces escuras com reflexo de precisão';
+      state.headlineCta = 'Explorar plataforma';
+      state.waPhone = '5511999998888';
+      state.voucherCode = 'STUDIO30';
+
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+      };
+      setVal('glintColorInput', state.glintHex);
+      setVal('bgColorInput', state.bgHex);
+      setVal('speedRange', state.speed);
+      setVal('thicknessRange', state.thickness);
+      setVal('intensityRange', state.intensity);
+      setVal('headlineTitleInput', state.headlineTitle);
+      setVal('headlineCtaInput', state.headlineCta);
+      setVal('waPhoneInput', state.waPhone);
+      setVal('voucherCodeInput', state.voucherCode);
+      document.getElementById('toggleDockShapeBtn')?.classList.add('active');
+
+      applyCustomizations();
+    });
+
+    // Simulador de dispositivo (Automático / Celular / PC)
+    document.querySelectorAll('.vp-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.vp-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.viewportMode = btn.dataset.vp;
+
+        document.body.classList.remove('force-mobile', 'force-desktop');
+        if (state.viewportMode === 'mobile') {
+          document.body.classList.add('force-mobile');
+          if (activeModeLabel) activeModeLabel.textContent = 'Simulando Celular (Dock fixo embaixo)';
+        } else if (state.viewportMode === 'desktop') {
+          document.body.classList.add('force-desktop');
+          if (activeModeLabel) activeModeLabel.textContent = 'Simulando Computador (Apenas Navbar no topo)';
+        } else {
+          if (activeModeLabel) activeModeLabel.textContent = 'Automático (Desktop: Navbar / Celular: Dock)';
+        }
+      });
+    });
+
+    // Abas de código
+    document.querySelectorAll('.code-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.code-tab').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        state.activeTab = tab.dataset.tab;
+        renderGeneratedCode();
+      });
+    });
+
+    // Botão copiar código
+    const copyCodeBtn = document.getElementById('copyCodeBtn');
+    const copyLabel = document.getElementById('copyLabel');
+    copyCodeBtn?.addEventListener('click', () => {
+      const textarea = document.createElement('textarea');
+      textarea.value = snippetOutput?.textContent || '';
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      try {
+        document.execCommand('copy');
+        copyCodeBtn.classList.add('copied');
+        if (copyLabel) copyLabel.textContent = 'Copiado!';
+        setTimeout(() => {
+          copyCodeBtn.classList.remove('copied');
+          if (copyLabel) copyLabel.textContent = 'Copiar código';
+        }, 1800);
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    });
+
+    // Navbar retrátil ao rolar + atalhos de CTA
+    window.addEventListener(
+      'scroll',
+      () => {
+        navbar?.classList.toggle('is-scrolled', window.scrollY > 40);
+      },
+      { passive: true }
+    );
+
+    document.getElementById('ctaNavBtn')?.addEventListener('click', () => {
+      document.getElementById('codigo')?.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.getElementById('unifyBtn')?.addEventListener('click', () => {
+      document.getElementById('codigo')?.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.getElementById('footerCtaBtn')?.addEventListener('click', () => {
+      document.getElementById('oferta')?.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // Scroll Spy sincronizado entre Navbar (PC) e Dock Inferior (Celular)
+    const dockItems = document.querySelectorAll('.dock-item[data-section]');
+    const navLinks = document.querySelectorAll('.nav-links a[data-nav]');
+    const trackedSections = Array.from(dockItems)
+      .map((item) => document.getElementById(item.dataset.section))
+      .filter(Boolean);
+
+    let lockedSectionId = null;
+    let lockTimer = null;
+
+    function setActiveSection(id) {
+      if (!id) return;
+      dockItems.forEach((item) => {
+        item.classList.toggle('active', item.dataset.section === id);
+      });
+      navLinks.forEach((link) => {
+        link.classList.toggle('active', link.dataset.nav === id);
+      });
+    }
+
+    function updateActiveNavigation() {
+      if (lockedSectionId) {
+        setActiveSection(lockedSectionId);
+        return;
+      }
+      if (!trackedSections.length) return;
+
+      let currentId = trackedSections[0].id;
+      const triggerY = Math.min(260, window.innerHeight * 0.35);
+      const nearBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+
+      if (nearBottom) {
+        currentId = trackedSections[trackedSections.length - 1].id;
+      } else if (window.scrollY > 24) {
+        for (const sec of trackedSections) {
+          if (sec.getBoundingClientRect().top <= triggerY) {
+            currentId = sec.id;
+          }
+        }
+      }
+
+      setActiveSection(currentId);
+    }
+
+    dockItems.forEach((item) => {
+      item.addEventListener('click', () => {
+        const targetId = item.dataset.section;
+        if (!targetId) return;
+        lockedSectionId = targetId;
+        setActiveSection(targetId);
+        clearTimeout(lockTimer);
+        lockTimer = setTimeout(() => {
+          lockedSectionId = null;
+          updateActiveNavigation();
+        }, 700);
+      });
+    });
+
+    window.addEventListener('scroll', updateActiveNavigation, { passive: true });
+    window.addEventListener('resize', updateActiveNavigation, { passive: true });
+    updateActiveNavigation();
+
+    // Inicializa tokens e código gerado
+    applyCustomizations();
+
+    // Pílula Magnética (atração sutil ao ponteiro)
+    document.querySelectorAll('.btn-magnetic').forEach((btn) => {
+      const factor = 0.26;
+      btn.addEventListener('pointermove', (e) => {
+        const r = btn.getBoundingClientRect();
+        const x = (e.clientX - r.left - r.width / 2) * factor;
+        const y = (e.clientY - r.top - r.height / 2) * factor;
+        btn.style.transform = `translate(${x}px, ${y}px)`;
+      });
+      btn.addEventListener('pointerleave', () => {
+        btn.style.transform = '';
+      });
+    });
+
+    // Acordeão Fosco com Reflexo na Borda Ativa
+    document.querySelectorAll('#faqReflexo .faq-trigger').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        if (!item) return;
+        const wasOpen = item.classList.contains('is-open');
+        document.querySelectorAll('#faqReflexo .faq-reflexo-item').forEach((el) => {
+          el.classList.remove('is-open');
+          el.querySelector('.faq-trigger')?.setAttribute('aria-expanded', 'false');
+        });
+        if (!wasOpen) {
+          item.classList.add('is-open');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+
+    // Widget Flutuante Expansível (Concierge Bubble)
+    const waPanel = document.getElementById('waPanel');
+    document.getElementById('waFab')?.addEventListener('click', () => {
+      if (waPanel) waPanel.hidden = !waPanel.hidden;
+    });
+    document.getElementById('waClose')?.addEventListener('click', () => {
+      if (waPanel) waPanel.hidden = true;
+    });
+
+    // Ilustração Dinâmica: Voucher VIP Ouro 3D (Inclinação 3D + Brilho + Copiar Código)
+    document.querySelectorAll('.il-3d-scene').forEach((scene) => {
+      const max = Number(scene.dataset.tilt || 17);
+      const tilt = scene.querySelector('.il-3d-tilt');
+      if (!tilt) return;
+
+      scene.addEventListener('pointermove', (e) => {
+        scene.classList.add('is-interacting');
+        const r = scene.getBoundingClientRect();
+        const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+        const ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+        scene.style.setProperty('--gx', `${(nx + 1) * 50}%`);
+        scene.style.setProperty('--gy', `${(ny + 1) * 50}%`);
+        tilt.style.transform = `rotateX(${(-ny * max).toFixed(2)}deg) rotateY(${(nx * max).toFixed(2)}deg) translateZ(12px)`;
+      });
+
+      scene.addEventListener('pointerleave', () => {
+        scene.classList.remove('is-interacting');
+        tilt.style.transform = '';
+      });
+    });
+
+    const copyVoucherCode = () => {
+      const el = document.getElementById('ilVoucherCode');
+      if (!el) return;
+      const code = (state.voucherCode || 'STUDIO30').toUpperCase();
+      const temp = document.createElement('textarea');
+      temp.value = code;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+      } finally {
+        document.body.removeChild(temp);
+      }
+      el.dataset.copied = 'true';
+      el.textContent = '✓ COPIADO';
+      setTimeout(() => {
+        delete el.dataset.copied;
+        el.textContent = (state.voucherCode || 'STUDIO30').toUpperCase();
+      }, 1800);
+    };
+
+    const ilVoucher = document.getElementById('ilVoucher');
+    ilVoucher?.addEventListener('click', copyVoucherCode);
+    ilVoucher?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        copyVoucherCode();
+      }
+    });
+  </script>
+</body>
+</html>

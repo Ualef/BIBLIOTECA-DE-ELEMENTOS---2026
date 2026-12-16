@@ -1,0 +1,6 @@
+{
+  "name": "Kit UI • Biblioteca de Componentes",
+  "description": "Biblioteca interativa de componentes UI com 270+ elementos prontos para copiar, virtualização para grandes volumes de dados, temas Escuro/Claro e simulador ao vivo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
